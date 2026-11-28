@@ -61,6 +61,12 @@ def artifact_manifest_present(path: Path = ARTIFACT_MANIFEST) -> bool:
     return path.exists() and path.stat().st_size > 0
 
 
+def build_data_kind(assessment: dict) -> str:
+    """Provenance label for consumers: "sample" if the input says so, else "assessment"."""
+    declared = assessment.get("dataKind")
+    return declared if isinstance(declared, str) and declared.strip() else "assessment"
+
+
 def build_status(score: int, failed: int) -> str:
     if failed == 0:
         return "Passed"
@@ -180,6 +186,7 @@ def build_payload(
         )
 
     return {
+        "meta": {"schemaVersion": 1, "dataKind": build_data_kind(assessment)},
         "runId": run_id,
         "overview": {
             "iackScore": overall_score,

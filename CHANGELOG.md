@@ -11,6 +11,7 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 - Repository release policy and semantic versioning guidance.
 - `iack.domains.normalize_domain` and tests that run the bundled `examples/` and `assets/data/` inputs through validation and CSF mapping.
 - Tests for `scripts/generate-metrics.py`.
+- `scripts/generate-metrics.py` exports `meta` (`schemaVersion`, `dataKind`) so consumers such as the IACK Cockpit can tell sample data from assessment data. An input can set `dataKind` itself (for example `"sample"`).
 
 ### Changed
 - README aligned with current packaged module usage and distribution scope.

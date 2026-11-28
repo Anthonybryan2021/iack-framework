@@ -40,6 +40,14 @@ def test_payload_keeps_the_keys_the_powershell_pipeline_reads(gm, assessment):
     json.dumps(payload)
 
 
+def test_payload_declares_its_provenance(gm, assessment):
+    meta = gm.build_payload(assessment, input_name="x.json")["meta"]
+    assert meta == {"schemaVersion": 1, "dataKind": "assessment"}
+
+    assessment["dataKind"] = "sample"
+    assert gm.build_payload(assessment, input_name="x.json")["meta"]["dataKind"] == "sample"
+
+
 def test_integrity_score_is_not_raised_when_the_manifest_exists(gm, assessment):
     payload = gm.build_payload(assessment, input_name="x.json", manifest_present=True)
 
