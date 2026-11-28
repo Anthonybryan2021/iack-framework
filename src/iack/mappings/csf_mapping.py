@@ -2,6 +2,7 @@ import json
 import sys
 from pathlib import Path
 
+from iack.domains import normalize_domain
 from iack.metrics.model import score_assessment
 
 
@@ -20,6 +21,11 @@ DOMAIN_TO_CSF = {
         "csf_function": "Detect",
         "csf_code": "DE",
         "rationale": "Integrity issues often require monitoring, verification, and detection of unauthorized changes."
+    },
+    "key_management": {
+        "csf_function": "Protect",
+        "csf_code": "PR",
+        "rationale": "Cryptographic key lifecycle discipline supports data security and protective safeguards."
     },
     "governance": {
         "csf_function": "Govern",
@@ -40,7 +46,7 @@ def apply_csf_mapping(result: dict) -> dict:
     for metric in result["metric_results"]:
         domain = metric["domain"]
         mapping = DOMAIN_TO_CSF.get(
-            domain,
+            normalize_domain(domain),
             {
                 "csf_function": "Identify",
                 "csf_code": "ID",

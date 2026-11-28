@@ -35,3 +35,7 @@ The package is distributed from `src/iack/` only. Legacy root-level modules are 
 ## Notes
 
 CLI entry points will be added later, after the assessment pipeline stabilizes.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

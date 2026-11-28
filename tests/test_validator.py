@@ -85,9 +85,16 @@ def test_validate_assessment_rejects_empty_metrics_list():
 
 def test_validate_assessment_rejects_missing_metric_field():
     data = make_valid_assessment()
-    del data["metrics"][0]["confidence_rule"]
+    del data["metrics"][0]["domain"]
     result = validate_assessment(data)
-    assert "Metric #1 missing field: confidence_rule" in result
+    assert "Metric #1 missing field: domain" in result
+
+
+def test_validate_assessment_does_not_require_confidence_rule():
+    data = make_valid_assessment()
+    for metric in data["metrics"]:
+        del metric["confidence_rule"]
+    assert validate_assessment(data) == []
 
 
 def test_validate_assessment_rejects_non_numeric_weight():
