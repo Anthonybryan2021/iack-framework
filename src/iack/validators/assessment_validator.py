@@ -2,7 +2,6 @@ import json
 import sys
 from pathlib import Path
 
-
 REQUIRED_TOP_LEVEL = ["assessment_id", "system_name", "assessment_date", "metrics"]
 # confidence_rule is optional: confidence is derived from the evidence count.
 REQUIRED_METRIC_FIELDS = [

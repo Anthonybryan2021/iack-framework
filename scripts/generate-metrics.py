@@ -23,9 +23,9 @@ ARTIFACT_MANIFEST = ROOT / "assets" / "data" / "iack-artifact-hashes.txt"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from iack.domains import DISPLAY_NAMES, PILLARS, normalize_domain  # noqa: E402
-from iack.metrics.model import score_assessment  # noqa: E402
-from iack.validators.assessment_validator import validate_assessment  # noqa: E402
+from iack.domains import DISPLAY_NAMES, PILLARS, normalize_domain
+from iack.metrics.model import score_assessment
+from iack.validators.assessment_validator import validate_assessment
 
 CONFIDENCE_RANK = {"low": 0, "medium": 1, "high": 2}
 NOT_MEASURED = [

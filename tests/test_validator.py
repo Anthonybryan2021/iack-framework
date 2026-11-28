@@ -1,7 +1,6 @@
 import json
-from iack.validators.assessment_validator import main
 
-from iack.validators.assessment_validator import validate_assessment
+from iack.validators.assessment_validator import main, validate_assessment
 
 
 def make_valid_assessment():

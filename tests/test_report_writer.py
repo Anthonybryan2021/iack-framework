@@ -1,8 +1,7 @@
-from iack.outputs.report_writer import main
 import csv
 import json
 
-from iack.outputs.report_writer import write_csv, write_json, write_markdown
+from iack.outputs.report_writer import main, write_csv, write_json, write_markdown
 
 
 def make_result():
