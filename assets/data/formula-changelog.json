@@ -1,3 +1,9 @@
-﻿[
-    null
+[
+  {
+    "timestamp": "2026-12-04 13:30:00",
+    "metric": "Integrity",
+    "change": "Removed the hardcoded Integrity floor (IACK_INTEGRITY_SCORE_PATCH) that raised the Integrity pillar to at least 84 whenever the artifact hash manifest existed.",
+    "reason": "Pillar scores must come only from the assessment input. Artifact integrity is a property of the pipeline, not of the assessed system.",
+    "impact": "From the next pipeline run, the Integrity pillar reports the assessed score (currently 78, status watch) instead of 84 (good). The overall IACK score is unchanged because it is computed from the raw weighted score."
+  }
 ]
