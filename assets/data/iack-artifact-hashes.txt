@@ -1,4 +1,4 @@
 4a222cc2cfe6eb12377bd70b6dcf7fab70aba3bfff40e948887162c56a14e0a7  outputs/metrics-output.json
 953a761736239f14706404a5e13a17a3cfc7dd169185cb71dc87a0845ce50afe  assets/data/current-metrics.json
 5f001206436e8c67f6cfe11f3c328f31c350f8e035488af65411465da6aaada1  assets/data/validation-history.json
-e7841fa195e79c7ee07e366bd44b1cbe50edabc925f19a1db74659849492e254  assets/data/iack-mitre-mapping.json
+762ba5237c3fea18f7c76d9a9ecde07c999ae167b8061596c69e37131635a163  assets/data/iack-mitre-mapping.json

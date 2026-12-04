@@ -130,7 +130,9 @@ def build():
             pillar_score = round(pillar_score * 100)
 
         raw_status = pillar.get("status")
-        if raw_status in ("good", "moderate", "needs-improvement"):
+        # Pillar status bands from generate-metrics.py (good/watch/action) and the
+        # rating vocabulary from normalize_rating (good/moderate/needs-improvement).
+        if raw_status in ("good", "watch", "action", "moderate", "needs-improvement"):
             status = "Validated" if raw_status == "good" else "Review"
         else:
             status = normalize_status(
