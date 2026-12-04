@@ -1,13 +1,13 @@
 {
   "framework": "IACK",
   "mapping_version": "v0.1",
-  "generated_at": "2026-06-25T16:10:00.754191Z",
+  "generated_at": "2026-12-04T18:48:22.455449Z",
   "source_metrics": "./assets/data/current-metrics.json",
   "source_rules": "./assets/data/iack-attack-rules.json",
   "overall_score": 82,
   "validation": "Passed",
   "open_findings": 0,
-  "next_action": "Verify PR-path enforcement with a live test PR.",
+  "next_action": "Artifact integrity gate is active; continue live data mapping and dashboard polish.",
   "items": [
     {
       "metric_id": "I1",
@@ -18,7 +18,7 @@
       "confidence": "High",
       "recommendation": "Artifact integrity validation is enforced in the release workflow.",
       "owner": "Felix",
-      "status": "Validated",
+      "status": "watch",
       "pillar_score": 78,
       "pillar_rating": "moderate"
     },
@@ -31,7 +31,7 @@
       "confidence": "Medium",
       "recommendation": "Strengthen identity validation, trust verification, and certificate checks.",
       "owner": "Felix",
-      "status": "Validated",
+      "status": "watch",
       "pillar_score": 84,
       "pillar_rating": "moderate"
     },
@@ -44,7 +44,7 @@
       "confidence": "High",
       "recommendation": "Tighten data handling, access restrictions, and egress monitoring.",
       "owner": "Felix",
-      "status": "Validated",
+      "status": "watch",
       "pillar_score": 81,
       "pillar_rating": "moderate"
     },
