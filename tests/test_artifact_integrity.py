@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "verify-artifacts.py"
@@ -67,3 +68,9 @@ def test_generate_metrics_has_no_hardcoded_scores():
     source = (SCRIPT.parent / "generate-metrics.py").read_text(encoding="utf-8")
     assert "IACK_INTEGRITY_SCORE_PATCH" not in source
     assert "max(domain_scores" not in source
+
+
+def test_mitre_mapping_uses_validated_or_review():
+    path = SCRIPT.parents[1] / "assets" / "data" / "iack-mitre-mapping.json"
+    mapping = json.loads(path.read_text(encoding="utf-8-sig"))
+    assert {item["status"] for item in mapping["items"]} <= {"Validated", "Review"}

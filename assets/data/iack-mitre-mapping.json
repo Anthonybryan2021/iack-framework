@@ -1,7 +1,7 @@
 {
   "framework": "IACK",
   "mapping_version": "v0.1",
-  "generated_at": "2026-12-04T18:48:22.455449Z",
+  "generated_at": "2026-12-04T18:51:55.620388Z",
   "source_metrics": "./assets/data/current-metrics.json",
   "source_rules": "./assets/data/iack-attack-rules.json",
   "overall_score": 82,
@@ -18,7 +18,7 @@
       "confidence": "High",
       "recommendation": "Artifact integrity validation is enforced in the release workflow.",
       "owner": "Felix",
-      "status": "watch",
+      "status": "Review",
       "pillar_score": 78,
       "pillar_rating": "moderate"
     },
@@ -31,7 +31,7 @@
       "confidence": "Medium",
       "recommendation": "Strengthen identity validation, trust verification, and certificate checks.",
       "owner": "Felix",
-      "status": "watch",
+      "status": "Review",
       "pillar_score": 84,
       "pillar_rating": "moderate"
     },
@@ -44,7 +44,7 @@
       "confidence": "High",
       "recommendation": "Tighten data handling, access restrictions, and egress monitoring.",
       "owner": "Felix",
-      "status": "watch",
+      "status": "Review",
       "pillar_score": 81,
       "pillar_rating": "moderate"
     },
