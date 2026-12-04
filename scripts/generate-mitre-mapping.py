@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import json
+from datetime import UTC, datetime
 from pathlib import Path
-from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parent.parent
 CURRENT_METRICS = ROOT / "assets" / "data" / "current-metrics.json"
@@ -19,7 +19,7 @@ def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 def utc_now():
-    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    return datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
 def normalize_status(value):
     if value is None:
@@ -30,7 +30,7 @@ def normalize_status(value):
 def normalize_rating(score):
     try:
         s = float(score)
-    except Exception:
+    except (TypeError, ValueError):
         return "unknown"
     if s >= 85:
         return "good"

@@ -1,8 +1,8 @@
 import json
-import subprocess
-from pathlib import Path
-import sys
 import os
+import subprocess
+import sys
+from pathlib import Path
 
 
 def make_valid_assessment():
@@ -60,7 +60,8 @@ def test_cli_smoke_pipeline(tmp_path):
         [sys.executable, "-m", "iack.validators.assessment_validator", str(input_file)],
         capture_output=True,
         text=True,
-        cwd=tmp_path
+        cwd=tmp_path,
+        check=False,
     )
     assert result_validator.returncode == 0
     assert "Validation passed." in result_validator.stdout
@@ -69,7 +70,8 @@ def test_cli_smoke_pipeline(tmp_path):
         [sys.executable, "-m", "iack.metrics.model", str(input_file)],
         capture_output=True,
         text=True,
-        cwd=tmp_path
+        cwd=tmp_path,
+        check=False,
     )
     assert result_model.returncode == 0
     assert '"assessment_id": "IACK-SMOKE-0001"' in result_model.stdout
@@ -78,7 +80,8 @@ def test_cli_smoke_pipeline(tmp_path):
         [sys.executable, "-m", "iack.mappings.csf_mapping", str(input_file)],
         capture_output=True,
         text=True,
-        cwd=tmp_path
+        cwd=tmp_path,
+        check=False,
     )
     assert result_mapping.returncode == 0
     assert "assessment_result_mapped.json" in result_mapping.stdout
@@ -87,7 +90,8 @@ def test_cli_smoke_pipeline(tmp_path):
         [sys.executable, "-m", "iack.outputs.report_writer", str(input_file)],
         capture_output=True,
         text=True,
-        cwd=tmp_path
+        cwd=tmp_path,
+        check=False,
     )
     assert result_report.returncode == 0
     assert "assessment_result.json" in result_report.stdout

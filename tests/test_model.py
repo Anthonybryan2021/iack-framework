@@ -1,4 +1,5 @@
 import json
+
 import pytest
 
 from iack.metrics.model import confidence_from_evidence_count, main, score_assessment

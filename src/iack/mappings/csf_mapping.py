@@ -4,7 +4,6 @@ from pathlib import Path
 
 from iack.metrics.model import score_assessment
 
-
 DOMAIN_TO_CSF = {
     "confidentiality": {
         "csf_function": "Protect",

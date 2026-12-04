@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import sys
 from datetime import datetime
+from pathlib import Path
+
 
 # IACK_INTEGRITY_GATE_PATCH
 def has_artifact_integrity_gate():
@@ -19,7 +20,7 @@ DEFAULT_OUTPUT = ROOT / "outputs" / "metrics-output.json"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from iack.metrics.model import score_assessment  # noqa: E402
+from iack.metrics.model import score_assessment
 
 
 def load_input(path: Path) -> dict:
@@ -86,11 +87,11 @@ def main() -> None:
 
     domain_scores = {}
     for item in result["metric_results"]:
-        domain_scores[item["domain"]] = int(round(item["score"] * 100))
+        domain_scores[item["domain"]] = round(item["score"] * 100)
 
     integrity_gate = has_artifact_integrity_gate()
 
-    overall_score = int(round(result["overall_weighted_score"] * 100))
+    overall_score = round(result["overall_weighted_score"] * 100)
     passed = result["metrics_passed"]
     failed = result["metrics_failed"]
     run_timestamp = datetime.now()
