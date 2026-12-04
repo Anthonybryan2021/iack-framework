@@ -12,7 +12,8 @@
     [string]$Impact = "",
     [switch]$Commit,
     [switch]$Push,
-    [string]$CommitMessage = "Run IACK pipeline update"
+    [string]$CommitMessage = "Run IACK pipeline update",
+    [switch]$SkipArtifactCheck
 )
 
 $ErrorActionPreference = "Stop"
@@ -76,6 +77,23 @@ function Save-Json {
     }
 }
 
+$verifyScript = Join-Path $PSScriptRoot "verify-artifacts.py"
+Assert-FileExists -Path $verifyScript -Label "Artifact verification script"
+
+if ($SkipArtifactCheck) {
+    Write-Step "Skipping artifact integrity check of the previous run (-SkipArtifactCheck)"
+}
+else {
+    # IACK_ARTIFACT_INTEGRITY_GATE
+    # Check that the artifacts published by the previous run still match the manifest
+    # recorded at that time, before they are overwritten.
+    Write-Step "Verifying artifacts from the previous run"
+    & python $verifyScript
+    if ($LASTEXITCODE -ne 0) {
+        throw "Artifact integrity gate failed: published artifacts changed since the last pipeline run. Investigate, or rerun with -SkipArtifactCheck to accept the current state."
+    }
+}
+
 Write-Step "Running Python metrics export"
 Assert-FileExists -Path $PythonScript -Label "Python script"
 Assert-FileExists -Path $AssessmentInputFile -Label "Assessment input file"
@@ -136,6 +154,23 @@ if ($AddFormulaChange) {
     Save-Json -Data @($changes) -Path $ChangeFile
 }
 
+Write-Step "Generating MITRE ATT&CK mapping"
+$mitreScript = Join-Path $PSScriptRoot "generate-mitre-mapping.py"
+if (-not (Test-Path $mitreScript)) {
+    throw "Missing MITRE mapping generator: $mitreScript"
+}
+
+& python $mitreScript
+if ($LASTEXITCODE -ne 0) {
+    throw "MITRE mapping generation failed"
+}
+
+Write-Step "Recording artifact manifest"
+& python $verifyScript --write
+if ($LASTEXITCODE -ne 0) {
+    throw "Writing the artifact manifest failed"
+}
+
 if ($Commit) {
     Write-Step "Committing changes to git"
     & git add .
@@ -158,44 +193,3 @@ if ($Push) {
 }
 
 Write-Step "Pipeline completed successfully"
-
-Write-Step "Generating MITRE ATT&CK mapping"
-$mitreScript = Join-Path $PSScriptRoot "generate-mitre-mapping.py"
-if (-not (Test-Path $mitreScript)) {
-    throw "Missing MITRE mapping generator: $mitreScript"
-}
-
-& python $mitreScript
-if ($LASTEXITCODE -ne 0) {
-    throw "MITRE mapping generation failed"
-}
-
-# IACK_ARTIFACT_INTEGRITY_GATE
-Write-Host ""
-Write-Host "==> Validating artifact integrity"
-$manifestPath = Join-Path $PSScriptRoot "..\assets\data\iack-artifact-hashes.txt"
-$artifactFiles = @(
-    (Join-Path $PSScriptRoot "..\outputs\metrics-output.json"),
-    (Join-Path $PSScriptRoot "..\assets\data\current-metrics.json"),
-    (Join-Path $PSScriptRoot "..\assets\data\validation-history.json"),
-    (Join-Path $PSScriptRoot "..\assets\data\iack-mitre-mapping.json")
-)
-foreach ($f in $artifactFiles) {
-    if (-not (Test-Path $f)) { throw "Artifact integrity gate failed: missing file $f" }
-}
-$hashLines = foreach ($f in $artifactFiles) {
-    $h = Get-FileHash $f -Algorithm SHA256
-    "{0}  {1}" -f $h.Hash, $f
-}
-$hashLines | Set-Content $manifestPath -Encoding UTF8
-foreach ($line in Get-Content $manifestPath) {
-    if ([string]::IsNullOrWhiteSpace($line)) { continue }
-    $parts = $line -split '\s{2,}', 2
-    if ($parts.Count -ne 2) { throw "Artifact integrity gate failed: malformed manifest line '$line'" }
-    $expected = $parts[0].Trim()
-    $file = $parts[1].Trim()
-    if (-not (Test-Path $file)) { throw "Artifact integrity gate failed: missing manifest file $file" }
-    $actual = (Get-FileHash $file -Algorithm SHA256).Hash
-    if ($actual -ne $expected) { throw "Artifact integrity gate failed: hash mismatch for $file" }
-}
-Write-Host "Artifact integrity validation passed."

@@ -31,6 +31,9 @@ jobs:
       - name: Run tests
         run: pytest
 
+      - name: Verify published artifacts match the manifest
+        run: python scripts/verify-artifacts.py
+
       - name: Build package
         run: python -m build
 

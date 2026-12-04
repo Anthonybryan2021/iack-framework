@@ -90,10 +90,6 @@ def main() -> None:
 
     integrity_gate = has_artifact_integrity_gate()
 
-    # IACK_INTEGRITY_SCORE_PATCH
-    if integrity_gate:
-        domain_scores["Integrity"] = max(domain_scores.get("Integrity", 0), 84)
-
     overall_score = int(round(result["overall_weighted_score"] * 100))
     passed = result["metrics_passed"]
     failed = result["metrics_failed"]
