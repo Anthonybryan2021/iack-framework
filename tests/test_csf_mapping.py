@@ -1,6 +1,6 @@
 import json
-from iack.mappings.csf_mapping import main
-from iack.mappings.csf_mapping import apply_csf_mapping
+
+from iack.mappings.csf_mapping import apply_csf_mapping, main
 
 
 def make_scored_result():
