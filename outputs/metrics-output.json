@@ -1,11 +1,11 @@
 {
-  "runId": "run-2026-06-11-113820",
+  "runId": "run-2026-12-04-134822",
   "overview": {
     "iackScore": 82,
     "validationStatus": "Passed",
     "confidence": "high",
     "openFindings": 0,
-    "lastRun": "2026-06-11 11:38:20",
+    "lastRun": "2026-12-04 13:48:22",
     "scoreDelta": "+0.0%",
     "nextAction": "Artifact integrity gate is active; continue live data mapping and dashboard polish.",
     "changes": [
@@ -17,7 +17,7 @@
     "pillars": [
       {
         "name": "Integrity",
-        "score": 84,
+        "score": 78,
         "status": "watch"
       },
       {
@@ -40,7 +40,7 @@
   "validationLab": {
     "activeDataset": "assess-20260526095809",
     "scenario": "IACK Framework",
-    "runId": "run-2026-06-11-113820",
+    "runId": "run-2026-12-04-134822",
     "testsPassed": 4,
     "testsFailed": 0,
     "duration": "00:00:05",
@@ -54,7 +54,7 @@
     ]
   },
   "integrity": {
-    "score": 84,
+    "score": 78,
     "driftEvents": 0,
     "verifiedArtifacts": 4,
     "exceptions": 0,
