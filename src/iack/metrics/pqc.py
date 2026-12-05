@@ -31,10 +31,13 @@ import re
 import sys
 from pathlib import Path
 
-PQC_TOKENS = ("MLKEM", "MLDSA", "SLHDSA", "FNDSA", "HQC", "LMS", "HSS", "XMSS")
+# SNTRUP (Streamlined NTRU Prime) is not a NIST standard, but OpenSSH uses it in the
+# hybrid key exchange sntrup761x25519-sha512, so it is recognised as post-quantum.
+PQC_TOKENS = ("MLKEM", "MLDSA", "SLHDSA", "FNDSA", "HQC", "LMS", "HSS", "XMSS", "SNTRUP")
 VULNERABLE_TOKENS = (
     "RSA", "ECDSA", "ECDH", "EDDSA", "ED25519", "ED448", "X25519", "X448", "ECC",
-    "P256", "P384", "P521", "SECP", "BRAINPOOL", "FFDH", "DHE", "DH", "DSA",
+    "CURVE25519", "CURVE448", "NISTP", "P256", "P384", "P521", "SECP", "BRAINPOOL",
+    "DIFFIEHELLMAN", "FFDH", "DHE", "DH", "DSA", "DSS",
 )
 SYMMETRIC_TOKENS = (
     "AES", "CHACHA20", "SHA2", "SHA224", "SHA256", "SHA384", "SHA512", "SHA3",
