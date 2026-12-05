@@ -6,6 +6,13 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 
 ## [Unreleased]
 
+### Fixed
+- `iack-pqc` misclassified several common SSH algorithm names:
+  - `curve25519-sha256`, `curve448-sha512` and `diffie-hellman-group*` were counted as symmetric, so quantum-vulnerable key exchanges were left out of exposure and migration progress.
+  - `sntrup761x25519-sha512`, the OpenSSH post-quantum hybrid, was counted as quantum-vulnerable.
+  - `ssh-dss` was not recognised.
+  - All are now classified correctly, with tests.
+
 ## [0.3.1] - 2026-12-05
 
 ### Fixed
