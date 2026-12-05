@@ -8,6 +8,11 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 
 ### Added
 - `iack.domains`: shared pillar names and domain normalisation, used by the CSF mapping and the exporter.
+- README Quickstart, using the PyPI package and the example input.
+- Post-quantum readiness guide (`docs/guides/pqc-readiness-quickstart.md`) and inventory template (`templates/pqc-inventory-template.json`). The template fails validation until it is filled in.
+
+### Changed
+- `CONTRIBUTING.md` rewritten to match the canonical definition. It sets out the integrity rule (nothing may look like a measurement unless it is measured), ways to help, development setup and workflow, and the licensing of contributions.
 
 ### Fixed
 - `scripts/generate-metrics.py` no longer exports values that look like measurements but are not:

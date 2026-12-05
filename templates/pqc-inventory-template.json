@@ -1,0 +1,27 @@
+{
+  "inventory_id": "REPLACE-with-an-id-for-this-inventory",
+  "assessment_date": "YYYY-MM-DD",
+  "systems_total": 1,
+  "assumptions": {
+    "years_to_crqc": 0,
+    "source": "REPLACE: where your estimate of the years until a cryptographically relevant quantum computer comes from"
+  },
+  "assets": [
+    {
+      "asset_id": "A-01",
+      "system": "REPLACE-system-name",
+      "algorithm": "REPLACE-algorithm-name",
+      "use": "key_establishment",
+      "data_shelf_life_years": 0,
+      "migration_time_years": 0,
+      "evidence": ["REPLACE-reference-to-scan-config-or-document"]
+    },
+    {
+      "asset_id": "A-02",
+      "system": "REPLACE-system-name",
+      "algorithm": "REPLACE-algorithm-name",
+      "use": "signature",
+      "evidence": ["REPLACE-reference-to-scan-config-or-document"]
+    }
+  ]
+}
