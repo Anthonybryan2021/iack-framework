@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use IACK in your work, please cite it as below."
+title: "IACK Framework"
+abstract: >-
+  IACK (Integrity, Authenticity, Confidentiality, Key Management) is an
+  open-source framework for evidence-based security assessment. It validates
+  assessment input, scores evidence-backed metrics with an explicit formula,
+  and produces repeatable, interpretable and auditable results, including
+  post-quantum readiness metrics for Key Management.
+type: software
+authors:
+  - given-names: "Félix Antonio"
+    family-names: "Cepeda"
+    email: "felicepeda@hotmail.com"
+version: "0.3.1"
+date-released: "2026-12-05"
+license: Apache-2.0
+repository-code: "https://github.com/Anthonybryan2021/iack-framework"
+url: "https://iack.ai"
+keywords:
+  - cybersecurity
+  - security assessment
+  - security metrics
+  - key management
+  - post-quantum cryptography
+  - NIST CSF
+  - MITRE ATT&CK
