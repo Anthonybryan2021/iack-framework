@@ -6,6 +6,12 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 
 ## [Unreleased]
 
+### Fixed
+- Pillar scores in the metrics export used only the **last** metric of each pillar. When a pillar had several metrics, the others were ignored. A pillar's score is now the weighted average of all its metrics, with weights normalised within the pillar. Published results do not change for assessments with one metric per pillar, including the bundled input.
+
+### Added
+- `iack.metrics.status`: `run_state`, `pillar_status` and `pillar_scores`, shared by the exporter and other consumers such as the validation study analysis.
+
 ## [0.3.2] - 2026-12-05
 
 ### Notes
