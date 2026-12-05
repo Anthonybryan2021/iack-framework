@@ -258,17 +258,17 @@ def render(part1: dict, part2: dict, notes: list[str]) -> str:
     n = len(part1["participants"])
     lines = ["# IACK validation study 1: results", ""]
     if n < MIN_PARTICIPANTS:
-        lines += [f"> **Preliminary:** {n} complete submissions, below the minimum of {MIN_PARTICIPANTS} "
-                  "set in the protocol. Do not draw conclusions.", ""]
+        lines += [(f"> **Preliminary:** {n} complete submissions, below the minimum of {MIN_PARTICIPANTS} "
+                   "set in the protocol. Do not draw conclusions."), ""]
     lines += [f"Complete submissions: **{n}**.", ""]
     if notes:
         lines += ["Exclusions and notes:", ""] + [f"- {note}" for note in notes] + [""]
 
     lines += ["## Part 1: metric scores", "",
-              f"- **ICC(2,1):** {fmt(part1['icc'])} ({label_icc(part1['icc'])}). "
-              "With 8 metrics, treat this as imprecise.",
-              f"- **Fleiss' kappa (pass/fail at {PASS_THRESHOLD}):** {fmt(part1['kappa'])} "
-              f"({label_kappa(part1['kappa'])})", ""]
+              (f"- **ICC(2,1):** {fmt(part1['icc'])} ({label_icc(part1['icc'])}). "
+               "With 8 metrics, treat this as imprecise."),
+              (f"- **Fleiss' kappa (pass/fail at {PASS_THRESHOLD}):** {fmt(part1['kappa'])} "
+               f"({label_kappa(part1['kappa'])})"), ""]
     lines += ["| Metric | Pillar | Mean | SD | Min | Max | IQR | Pass | Evidence overlap | Flag |",
               "|---|---|---|---|---|---|---|---|---|---|"]
     for metric_id, s in part1["per_metric"].items():
@@ -276,13 +276,13 @@ def render(part1: dict, part2: dict, notes: list[str]) -> str:
         lines.append(f"| {metric_id} | {s['domain']} | {fmt(s['mean'])} | {fmt(s['sd'])} | {fmt(s['min'])} | "
                      f"{fmt(s['max'])} | {fmt(s['iqr'])} | {s['pass_count']}/{s['n']} | "
                      f"{fmt(s['evidence_jaccard'])} | {flag} |")
-    lines += ["", f"Flag rule (fixed in advance): SD above {SD_FLAG}, or a pass/fail split closer than "
-              f"{int(SPLIT_FLAG * 100)}/{int((1 - SPLIT_FLAG) * 100)}.", ""]
+    lines += ["", (f"Flag rule (fixed in advance): SD above {SD_FLAG}, or a pass/fail split closer than "
+                   f"{int(SPLIT_FLAG * 100)}/{int((1 - SPLIT_FLAG) * 100)}."), ""]
 
     state, count = part1["states"].most_common(1)[0] if part1["states"] else ("n/a", 0)
     lines += ["### Run state and pillar bands", "",
-              f"- Most common run state: **{state}**, reached by {count} of {n} assessors "
-              f"({fmt(100 * count / n if n else None, 0)}%). All states: {dict(part1['states'])}.", ""]
+              (f"- Most common run state: **{state}**, reached by {count} of {n} assessors "
+               f"({fmt(100 * count / n if n else None, 0)}%). All states: {dict(part1['states'])}."), ""]
     lines += ["| Pillar | Most common band | Share | All bands |", "|---|---|---|---|"]
     for pillar, counter in sorted(part1["bands"].items()):
         band, c = counter.most_common(1)[0]
