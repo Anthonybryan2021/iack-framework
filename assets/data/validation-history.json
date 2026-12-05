@@ -152,5 +152,16 @@
         "testsFailed":  0,
         "duration":  "00:00:05",
         "source":  "metrics-output.json"
+    },
+    {
+        "timestamp":  "2026-12-05 12:51:21",
+        "runId":  "run-2026-12-05-125121",
+        "score":  82,
+        "validationStatus":  "Passed",
+        "confidence":  "medium",
+        "testsPassed":  4,
+        "testsFailed":  0,
+        "duration":  "00:00:00",
+        "source":  "metrics-output.json"
     }
 ]

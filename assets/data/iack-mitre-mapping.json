@@ -1,13 +1,13 @@
 {
   "framework": "IACK",
   "mapping_version": "v0.1",
-  "generated_at": "2026-12-04T18:51:55.620388Z",
+  "generated_at": "2026-12-05T17:51:21.753312Z",
   "source_metrics": "./assets/data/current-metrics.json",
   "source_rules": "./assets/data/iack-attack-rules.json",
   "overall_score": 82,
   "validation": "Passed",
   "open_findings": 0,
-  "next_action": "Artifact integrity gate is active; continue live data mapping and dashboard polish.",
+  "next_action": "Artifact hash manifest is present; verify it independently of the pipeline that generates it.",
   "items": [
     {
       "metric_id": "I1",

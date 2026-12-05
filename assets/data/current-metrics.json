@@ -1,18 +1,25 @@
 ﻿{
-    "runId":  "run-2026-12-04-134822",
+    "meta":  {
+                 "schemaVersion":  1,
+                 "dataKind":  "assessment"
+             },
+    "runId":  "run-2026-12-05-125121",
     "overview":  {
                      "iackScore":  82,
                      "validationStatus":  "Passed",
-                     "confidence":  "high",
+                     "confidence":  "medium",
                      "openFindings":  0,
-                     "lastRun":  "2026-12-04 13:48:22",
-                     "scoreDelta":  "+0.0%",
-                     "nextAction":  "Artifact integrity gate is active; continue live data mapping and dashboard polish.",
+                     "findings":  [
+
+                                  ],
+                     "lastRun":  "2026-12-05 12:51:21",
+                     "scoreDelta":  "+0 pts",
+                     "nextAction":  "Artifact hash manifest is present; verify it independently of the pipeline that generates it.",
                      "changes":  [
-                                     "Loaded live assessment input from JSON.",
+                                     "Loaded assessment input from JSON and validated it against the shared schema.",
                                      "Generated normalized cockpit export from the framework scoring model.",
                                      "Mapped Overview, Validation Lab, Integrity, and Reports for dashboard consumption.",
-                                     "Artifact integrity gate detected and reflected in exported scoring."
+                                     "Artifact hash manifest detected (informational; not used in scoring)."
                                  ],
                      "pillars":  [
                                      {
@@ -40,25 +47,24 @@
     "validationLab":  {
                           "activeDataset":  "assess-20260526095809",
                           "scenario":  "IACK Framework",
-                          "runId":  "run-2026-12-04-134822",
+                          "runId":  "run-2026-12-05-125121",
+                          "unit":  "metric threshold checks",
                           "testsPassed":  4,
                           "testsFailed":  0,
-                          "duration":  "00:00:05",
+                          "duration":  "00:00:00",
                           "logLines":  [
                                            "[INFO] IACK metrics exporter started",
                                            "[INFO] Loaded assessment input: assessment-input.json",
-                                           "[INFO] Executing framework scoring model",
-                                           "[PASS] score_assessment completed",
-                                           "[PASS] metrics-output.json written",
-                                           "[DONE] Export completed successfully"
+                                           "[PASS] Input validation passed",
+                                           "[PASS] score_assessment completed (4 metrics)"
                                        ]
                       },
     "integrity":  {
                       "score":  78,
-                      "driftEvents":  0,
-                      "verifiedArtifacts":  4,
-                      "exceptions":  0,
-                      "summary":  "Integrity metrics were exported from the framework scoring model and prepared for cockpit review.",
+                      "driftEvents":  null,
+                      "verifiedArtifacts":  null,
+                      "exceptions":  null,
+                      "summary":  "Integrity score comes from the assessment input. Drift events, verified artifacts and exceptions are not measured by this exporter.",
                       "issues":  [
 
                                  ]
@@ -73,6 +79,11 @@
                                     "Formula changelog linkage"
                                 ]
                 },
+    "notMeasured":  [
+                        "integrity.driftEvents",
+                        "integrity.verifiedArtifacts",
+                        "integrity.exceptions"
+                    ],
     "rawAssessment":  {
                           "assessment_id":  "assess-20260526095809",
                           "system_name":  "IACK Framework",
