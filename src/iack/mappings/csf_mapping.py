@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+from iack.domains import normalize_domain
 from iack.metrics.model import score_assessment
 
 DOMAIN_TO_CSF = {
@@ -42,11 +43,6 @@ DOMAIN_TO_CSF = {
         "rationale": "Asset understanding and risk context align to identification outcomes."
     },
 }
-
-
-def normalize_domain(domain: str) -> str:
-    """Return the canonical domain key, e.g. "Key Management" -> "key_management"."""
-    return "_".join(str(domain).strip().lower().replace("-", " ").split())
 
 
 def apply_csf_mapping(result: dict) -> dict:

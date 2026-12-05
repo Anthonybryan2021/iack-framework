@@ -6,7 +6,18 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 
 ## [Unreleased]
 
+### Added
+- `iack.domains`: shared pillar names and domain normalisation, used by the CSF mapping and the exporter.
+
 ### Fixed
+- `scripts/generate-metrics.py` no longer exports values that look like measurements but are not:
+  - It used a fixed `duration` ("00:00:05") and a fixed `scoreDelta` ("+0.0%").
+  - Its `[PASS]` log lines were fixed text.
+  - `driftEvents` was always 0, and `verifiedArtifacts` and `exceptions` were metric counts labelled as artifact counts.
+  - Duration and score delta are now computed. Unmeasured values are `null` and listed under `notMeasured`. Log lines describe the checks that ran.
+  - Overall confidence is now the lowest metric confidence, instead of `high` whenever nothing failed.
+  - Ported from #40.
+- The exporter now validates its input. `assets/data/assessment-input.json` now declares `confidence_rule: evidence_count` on each metric, which the schema requires.
 - `iack-pqc` misclassified several common SSH algorithm names:
   - `curve25519-sha256`, `curve448-sha512` and `diffie-hellman-group*` were counted as symmetric, so quantum-vulnerable key exchanges were left out of exposure and migration progress.
   - `sntrup761x25519-sha512`, the OpenSSH post-quantum hybrid, was counted as quantum-vulnerable.
