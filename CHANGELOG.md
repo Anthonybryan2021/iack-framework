@@ -6,6 +6,8 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-05
+
 ### Added
 - Post-quantum readiness metrics for Key Management (`iack.metrics.pqc`, `iack-pqc`): cryptographic inventory coverage, harvest-now-decrypt-later exposure using Mosca's inequality with an assessor-stated CRQC assumption, and post-quantum migration progress. Algorithm classification follows NIST FIPS 203/204/205, SP 800-208 and IR 8547. Example in `examples/pqc-inventory.json`.
 - `docs/DEFINITION.md`: canonical definition of IACK (Integrity, Authenticity, Confidentiality, Key Management), the motto, what IACK does and does not do, and research directions that are not implemented.
@@ -26,6 +28,9 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 - Removed a hardcoded floor that raised the Integrity pillar to at least 84 whenever the artifact manifest existed. The Integrity pillar now reports the assessed score.
 - The artifact integrity gate no longer compares files against hashes it had just computed from the same files, which always passed.
 - `formula-changelog.json` contained only `[null]`; it now records the Integrity scoring change.
+
+### Notes
+- The GitHub release tagged `v0.2.1` (2026-05-22) published the package to PyPI as version `0.2.0`, because `pyproject.toml` had not been updated. There is no `0.2.1` package. The publish workflow now refuses to publish when the release tag and the package version differ, and runs the tests first.
 
 ## [0.2.0] - 2026-06-04
 
