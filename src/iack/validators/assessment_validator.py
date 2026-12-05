@@ -46,18 +46,24 @@ def validate_assessment(data: dict) -> list[str]:
         if isinstance(weight, (int, float)):
             total_weight += weight
             if not 0 <= weight <= 1:
-                errors.append(f"{metric_id} weight must be between 0 and 1")
+                errors.append(f"{metric_id} weight must be between 0 and 1 (got {weight!r})")
         else:
-            errors.append(f"{metric_id} weight must be numeric")
+            errors.append(f"{metric_id} weight must be numeric (got {weight!r})")
 
-        if not isinstance(threshold, (int, float)) or not 0 <= threshold <= 1:
-            errors.append(f"{metric_id} threshold must be between 0 and 1")
+        if not isinstance(threshold, (int, float)):
+            errors.append(
+                f"{metric_id} threshold must be a number between 0 and 1 (got {threshold!r})"
+            )
+        elif not 0 <= threshold <= 1:
+            errors.append(f"{metric_id} threshold must be between 0 and 1 (got {threshold!r})")
 
-        if not isinstance(score, (int, float)) or not 0 <= score <= 1:
-            errors.append(f"{metric_id} score must be between 0 and 1")
+        if not isinstance(score, (int, float)):
+            errors.append(f"{metric_id} score must be a number between 0 and 1 (got {score!r})")
+        elif not 0 <= score <= 1:
+            errors.append(f"{metric_id} score must be between 0 and 1 (got {score!r})")
 
         if not isinstance(evidence, list):
-            errors.append(f"{metric_id} evidence must be a list")
+            errors.append(f"{metric_id} evidence must be a list (got {evidence!r})")
         elif len(evidence) == 0:
             errors.append(f"{metric_id} must include at least one evidence item")
 
