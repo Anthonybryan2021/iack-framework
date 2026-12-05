@@ -6,6 +6,11 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-05
+
+### Notes
+- The first attempt to release `v0.3.2` was stopped by the publish workflow, because `pyproject.toml` still said `0.3.1`. Nothing was uploaded to PyPI. This release bumps the version and is published from the corrected tag.
+
 ### Added
 - `iack.domains`: shared pillar names and domain normalisation, used by the CSF mapping and the exporter.
 - README Quickstart, using the PyPI package and the example input.
