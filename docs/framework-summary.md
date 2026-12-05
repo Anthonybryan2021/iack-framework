@@ -29,7 +29,6 @@ Make security assessments measurable, comparable over time, and traceable to evi
 
 ## Research directions (not implemented)
 
-- Windowed Efficiency index (EV-IACK).
 - Post-quantum readiness metrics for Key Management.
 - AI-assisted forecasting and anomaly detection.
 - MITRE D3FEND mapping.
