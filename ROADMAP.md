@@ -27,7 +27,7 @@
 
 ### Completed
 - Implement initial validation helper in src/metric_validation.py.
-- Add validation-focused test coverage in 	ests/test_metric_validation.py.
+- Add validation-focused test coverage in tests/test_metric_validation.py.
 - Add pyproject.toml for packaging and developer tooling.
 - Add README setup instructions for local development.
 - Add GitHub Actions workflow for tests and linting.
@@ -37,3 +37,16 @@
 - Align validation rules with formal IACK metric definitions.
 - Increase test coverage across metric computation paths.
 - Refine documentation for contributors and future academic collaborators.
+
+## v0.3.0 - Honest measurement and Key Management
+
+### Completed
+- Canonical definition of IACK in `docs/DEFINITION.md`: Integrity, Authenticity, Confidentiality, Key Management, with "Integrate · Analyze · Collaborate · Protect" as the motto.
+- Removed a hardcoded Integrity score floor; the artifact integrity gate now verifies the previous run against a portable SHA-256 manifest, checked in CI.
+- NIST CSF mapping for Key Management.
+- Post-quantum readiness metrics for Key Management (`iack-pqc`).
+
+### Next
+- Add the assessment input file to the artifact manifest, so audits cover inputs as well as outputs.
+- Run a validation study: independent assessors score the same system and the results are compared.
+- AI-assisted forecasting and MITRE D3FEND mapping remain research directions.
