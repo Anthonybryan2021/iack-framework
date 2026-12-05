@@ -1,0 +1,151 @@
+import copy
+import json
+from pathlib import Path
+
+import pytest
+
+from iack.metrics.model import score_assessment
+from iack.metrics.pqc import (
+    CATEGORY_HYBRID,
+    CATEGORY_PQC,
+    CATEGORY_SYMMETRIC,
+    CATEGORY_VULNERABLE,
+    classify_algorithm,
+    compute_pqc_metrics,
+    main,
+    validate_inventory,
+)
+from iack.validators.assessment_validator import validate_assessment
+
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "pqc-inventory.json"
+
+
+def load_example():
+    return json.loads(EXAMPLE.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("RSA-2048", CATEGORY_VULNERABLE),
+        ("RSA-OAEP-3072", CATEGORY_VULNERABLE),
+        ("ECDHE-X25519", CATEGORY_VULNERABLE),
+        ("ECDSA P-256", CATEGORY_VULNERABLE),
+        ("Ed25519", CATEGORY_VULNERABLE),
+        ("secp384r1", CATEGORY_VULNERABLE),
+        ("FFDHE2048", CATEGORY_VULNERABLE),
+        ("DSA-2048", CATEGORY_VULNERABLE),
+        ("ML-KEM-768", CATEGORY_PQC),
+        ("ML-DSA-65", CATEGORY_PQC),
+        ("SLH-DSA-SHA2-128s", CATEGORY_PQC),
+        ("FN-DSA-512", CATEGORY_PQC),
+        ("LMS", CATEGORY_PQC),
+        ("XMSS", CATEGORY_PQC),
+        ("X25519MLKEM768", CATEGORY_HYBRID),
+        ("ECDSA-P256+ML-DSA-44", CATEGORY_HYBRID),
+        ("AES-256-GCM", CATEGORY_SYMMETRIC),
+        ("ChaCha20-Poly1305", CATEGORY_SYMMETRIC),
+        ("HMAC-SHA256", CATEGORY_SYMMETRIC),
+        ("SuperCrypt-9000", None),
+        ("", None),
+    ],
+)
+def test_classify_algorithm(name, expected):
+    assert classify_algorithm(name) == expected
+
+
+def test_example_inventory_scores():
+    metrics = {m["metric_id"]: m for m in compute_pqc_metrics(load_example(), weight=0.1)}
+
+    # 6 distinct systems inventoried out of 8
+    assert metrics["KM-PQC-01"]["score"] == round(6 / 8, 4)
+    # A-01, A-02, A-03 are public-key confidentiality assets; only A-02 is exposed (25 + 3 > 15)
+    assert metrics["KM-PQC-02"]["score"] == round(1 - 1 / 3, 4)
+    assert metrics["KM-PQC-02"]["details"]["exposed_assets"] == ["A-02"]
+    # 5 public-key assets; A-03 (hybrid) and A-05 (ML-DSA) are migrated
+    assert metrics["KM-PQC-03"]["score"] == round(2 / 5, 4)
+
+    for metric in metrics.values():
+        assert metric["domain"] == "key_management"
+        assert metric["evidence"]
+
+
+def test_symmetric_assets_are_not_counted_as_exposed():
+    metrics = compute_pqc_metrics(load_example(), weight=0.1)
+    hndl = next(m for m in metrics if m["metric_id"] == "KM-PQC-02")
+    assert "A-06" not in hndl["details"]["exposed_assets"]
+    assert hndl["details"]["confidentiality_assets"] == 3
+
+
+def test_mosca_boundary_is_not_exposed():
+    inventory = load_example()
+    inventory["assets"][1]["data_shelf_life_years"] = 12  # 12 + 3 == 15, not greater
+    hndl = compute_pqc_metrics(inventory, weight=0.1)[1]
+    assert hndl["details"]["exposed_assets"] == []
+    assert hndl["score"] == 1.0
+
+
+def test_input_is_not_modified():
+    inventory = load_example()
+    before = copy.deepcopy(inventory)
+    compute_pqc_metrics(inventory, weight=0.1)
+    assert inventory == before
+
+
+def test_assumption_source_is_required():
+    inventory = load_example()
+    inventory["assumptions"]["source"] = " "
+    assert any("source" in e for e in validate_inventory(inventory))
+
+
+def test_unknown_algorithm_is_rejected():
+    inventory = load_example()
+    inventory["assets"][0]["algorithm"] = "SuperCrypt-9000"
+    with pytest.raises(ValueError, match="not recognised"):
+        compute_pqc_metrics(inventory, weight=0.1)
+
+
+def test_more_systems_than_total_is_rejected():
+    inventory = load_example()
+    inventory["systems_total"] = 3
+    assert any("systems_total" in e for e in validate_inventory(inventory))
+
+
+def test_missing_lifetimes_for_confidentiality_asset_is_rejected():
+    inventory = load_example()
+    del inventory["assets"][0]["migration_time_years"]
+    assert any("migration_time_years" in e for e in validate_inventory(inventory))
+
+
+def test_inventory_without_confidentiality_assets_is_rejected():
+    inventory = load_example()
+    inventory["assets"] = [a for a in inventory["assets"] if a["use"] == "signature"]
+    assert any("HNDL exposure cannot be assessed" in e for e in validate_inventory(inventory))
+
+
+def test_metrics_fit_a_valid_assessment():
+    assessment = json.loads(
+        (EXAMPLE.parent / "assessment-input.json").read_text(encoding="utf-8-sig")
+    )
+    for metric in assessment["metrics"]:
+        metric["weight"] = 0.175  # 4 x 0.175 = 0.70
+    assessment["metrics"].extend(compute_pqc_metrics(load_example(), weight=0.1))  # 3 x 0.1 = 0.30
+    assert validate_assessment(assessment) == []
+    result = score_assessment(assessment)
+    assert len(result["metric_results"]) == 7
+
+
+def test_cli_writes_metrics(tmp_path, capsys):
+    output = tmp_path / "pqc-metrics.json"
+    assert main([str(EXAMPLE), "--weight", "0.1", "--output", str(output)]) == 0
+    metrics = json.loads(output.read_text(encoding="utf-8"))
+    assert [m["metric_id"] for m in metrics] == ["KM-PQC-01", "KM-PQC-02", "KM-PQC-03"]
+
+
+def test_cli_reports_validation_errors(tmp_path, capsys):
+    inventory = load_example()
+    inventory["assumptions"]["years_to_crqc"] = 0
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(inventory), encoding="utf-8")
+    assert main([str(path), "--weight", "0.1"]) == 1
+    assert "years_to_crqc" in capsys.readouterr().out

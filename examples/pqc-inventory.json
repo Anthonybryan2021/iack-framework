@@ -1,0 +1,61 @@
+{
+  "inventory_id": "pqc-example-001",
+  "assessment_date": "2026-12-05",
+  "systems_total": 8,
+  "assumptions": {
+    "years_to_crqc": 15,
+    "source": "Illustrative assumption for this example only. Replace with your organisation's documented estimate and cite its source."
+  },
+  "assets": [
+    {
+      "asset_id": "A-01",
+      "system": "web-portal",
+      "algorithm": "ECDHE-X25519",
+      "use": "key_establishment",
+      "data_shelf_life_years": 1,
+      "migration_time_years": 2,
+      "evidence": ["tls-scan-web-portal"]
+    },
+    {
+      "asset_id": "A-02",
+      "system": "customer-db",
+      "algorithm": "RSA-OAEP-3072",
+      "use": "encryption",
+      "data_shelf_life_years": 25,
+      "migration_time_years": 3,
+      "evidence": ["kms-key-policy", "backup-runbook"]
+    },
+    {
+      "asset_id": "A-03",
+      "system": "vpn",
+      "algorithm": "X25519MLKEM768",
+      "use": "key_establishment",
+      "data_shelf_life_years": 5,
+      "migration_time_years": 0,
+      "evidence": ["vpn-config-export"]
+    },
+    {
+      "asset_id": "A-04",
+      "system": "build-pipeline",
+      "algorithm": "Ed25519",
+      "use": "signature",
+      "evidence": ["code-signing-config"]
+    },
+    {
+      "asset_id": "A-05",
+      "system": "internal-api",
+      "algorithm": "ML-DSA-65",
+      "use": "signature",
+      "evidence": ["api-token-signing-config"]
+    },
+    {
+      "asset_id": "A-06",
+      "system": "object-storage",
+      "algorithm": "AES-256-GCM",
+      "use": "encryption",
+      "data_shelf_life_years": 25,
+      "migration_time_years": 0,
+      "evidence": ["storage-encryption-settings"]
+    }
+  ]
+}

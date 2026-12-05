@@ -36,7 +36,33 @@ Assessments may also include `governance` and `asset_management` metrics, which 
 - **Scores with an explicit formula.** The overall score is the weighted sum of metric scores. A metric passes when its score is at or above its threshold. Confidence comes from the number of evidence references: high with 3 or more, medium with 2, low with 1.
 - **Classifies the run.** The run is Passed, Review or Action Required. Each pillar is placed in a band: good, watch or action.
 - **Maps results** to NIST CSF 2.0 functions and to MITRE ATT&CK techniques.
+- **Assesses post-quantum readiness** as part of Key Management, from a cryptographic inventory (see below).
 - **Keeps a record.** It records run history, formula changes and SHA-256 hashes of the published outputs, so any change to them is detectable.
+
+## Post-quantum readiness (Key Management)
+
+`iack-pqc` turns a cryptographic inventory into three Key Management metrics:
+
+| Metric | Score |
+|---|---|
+| **KM-PQC-01** Cryptographic inventory coverage | Systems inventoried ÷ total systems |
+| **KM-PQC-02** Harvest-now-decrypt-later exposure | 1 − (exposed assets ÷ public-key assets protecting confidentiality) |
+| **KM-PQC-03** Post-quantum migration progress | Post-quantum or hybrid assets ÷ public-key assets |
+
+- **Algorithm classification** follows NIST FIPS 203, 204 and 205 (ML-KEM, ML-DSA, SLH-DSA), SP 800-208 (LMS, XMSS) and NIST IR 8547. IR 8547 deprecates quantum-vulnerable public-key algorithms (RSA, DH, ECDH, DSA, ECDSA, EdDSA) after 2030 and disallows them after 2035.
+- **Not treated as quantum-vulnerable:** symmetric algorithms and hashes (AES, ChaCha20, SHA-2, SHA-3, HMAC).
+- **Hybrid schemes** (for example X25519MLKEM768) count as migrated.
+- **Unrecognised algorithms** are rejected, not guessed.
+- **Exposure** uses Mosca's inequality. An asset is exposed when it uses a quantum-vulnerable algorithm for key establishment or encryption, and the data's shelf life plus the migration time is greater than the years until a cryptographically relevant quantum computer (CRQC).
+- **Signatures** are not exposed to harvest-now-decrypt-later, so they count towards migration progress only.
+- **The CRQC timeline is an assumption the assessor must state, with its source.** IACK does not predict it, and an inventory without a source is rejected.
+
+Limits:
+
+- The metrics are only as accurate as the inventory.
+- IACK does not discover cryptography in systems.
+- It does not test implementations.
+- It does not verify the evidence cited for each asset.
 
 ## What IACK does not do
 
@@ -49,7 +75,6 @@ Assessments may also include `governance` and `asset_management` metrics, which 
 
 These ideas are under study. They must not be presented as current capabilities.
 
-- **Post-quantum readiness:** Key Management metrics for exposure to "harvest now, decrypt later" risk, such as an inventory of quantum-vulnerable algorithms and the status of migration to post-quantum cryptography.
 - **AI-assisted forecasting and anomaly detection.**
 - **Mapping to MITRE D3FEND.**
 
