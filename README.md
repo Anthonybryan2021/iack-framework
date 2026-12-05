@@ -1,6 +1,14 @@
 ﻿# IACK Framework
 
-IACK is an Integrity-Authenticity-Confidentiality-Key management framework for cybersecurity assessment and validation.
+**IACK** stands for **Integrity, Authenticity, Confidentiality, Key Management**: the four security properties it assesses.
+
+*Motto: Integrate · Analyze · Collaborate · Protect.*
+
+IACK is an open-source framework for evidence-based security assessment. Each metric has a score, a weight, a pass threshold and the evidence behind it. IACK validates that input, scores it with an explicit formula, and produces repeatable, interpretable and auditable results.
+
+> **Limit:** results are only as accurate as the assessed values and the evidence behind them. IACK makes them transparent and checkable; it does not make them true.
+
+See [docs/DEFINITION.md](docs/DEFINITION.md) for the full definition, what IACK does not do, and which ideas are still research.
 
 ## Install
 
@@ -32,6 +40,11 @@ pytest
 
 The package is distributed from `src/iack/` only. Legacy root-level modules are not part of the wheel.
 
-## Notes
+## Command line
 
-CLI entry points will be added later, after the assessment pipeline stabilizes.
+```powershell
+iack-validate examples/assessment-input.json   # check the input
+iack-score    examples/assessment-input.json   # weighted score and per-metric results
+iack-report   examples/assessment-input.json   # JSON, CSV and Markdown reports in data/output/
+iack-map-csf  examples/assessment-input.json   # add NIST CSF function mapping
+```
