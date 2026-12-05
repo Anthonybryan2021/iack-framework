@@ -6,6 +6,9 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 
 ## [Unreleased]
 
+### Added
+- Spanish translation of the canonical definition: `docs/es/DEFINICION.md`. The English `docs/DEFINITION.md` prevails if they differ, and it links to the translation.
+
 ## [0.3.2] - 2026-12-05
 
 ### Notes
