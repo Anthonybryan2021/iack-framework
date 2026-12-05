@@ -47,4 +47,7 @@ iack-validate examples/assessment-input.json   # check the input
 iack-score    examples/assessment-input.json   # weighted score and per-metric results
 iack-report   examples/assessment-input.json   # JSON, CSV and Markdown reports in data/output/
 iack-map-csf  examples/assessment-input.json   # add NIST CSF function mapping
+iack-pqc      examples/pqc-inventory.json --weight 0.1   # post-quantum readiness metrics (Key Management)
 ```
+
+`iack-pqc` reads a cryptographic inventory and prints three Key Management metrics: inventory coverage, harvest-now-decrypt-later exposure and post-quantum migration progress. Add them to your assessment and rebalance the weights so they sum to 1. The inventory must state its assumption for the years until a cryptographically relevant quantum computer, with a source. See [docs/DEFINITION.md](docs/DEFINITION.md#post-quantum-readiness-key-management).

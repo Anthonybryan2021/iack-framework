@@ -25,11 +25,11 @@ Make security assessments measurable, comparable over time, and traceable to evi
 - Weighted scoring, threshold pass/fail, and evidence-based confidence.
 - Run states (Passed, Review, Action Required) and pillar bands (good, watch, action).
 - NIST CSF 2.0 function mapping and MITRE ATT&CK technique mapping.
+- Post-quantum readiness for Key Management, from a cryptographic inventory: inventory coverage, harvest-now-decrypt-later exposure (Mosca's inequality, with a stated CRQC assumption), and migration progress.
 - Run history, formula changelog, and a SHA-256 manifest of published outputs.
 
 ## Research directions (not implemented)
 
-- Post-quantum readiness metrics for Key Management.
 - AI-assisted forecasting and anomaly detection.
 - MITRE D3FEND mapping.
 

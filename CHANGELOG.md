@@ -7,6 +7,7 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 ## [Unreleased]
 
 ### Added
+- Post-quantum readiness metrics for Key Management (`iack.metrics.pqc`, `iack-pqc`): cryptographic inventory coverage, harvest-now-decrypt-later exposure using Mosca's inequality with an assessor-stated CRQC assumption, and post-quantum migration progress. Algorithm classification follows NIST FIPS 203/204/205, SP 800-208 and IR 8547. Example in `examples/pqc-inventory.json`.
 - `docs/DEFINITION.md`: canonical definition of IACK (Integrity, Authenticity, Confidentiality, Key Management), the motto, what IACK does and does not do, and research directions that are not implemented.
 - NIST CSF mapping for the `key_management` domain (Protect). Key Management metrics previously fell back to the default "Identify" mapping.
 - GitHub Actions CI workflow for pytest, package build, and twine validation.
