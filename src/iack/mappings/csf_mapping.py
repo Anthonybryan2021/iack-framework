@@ -20,6 +20,14 @@ DOMAIN_TO_CSF = {
         "csf_code": "DE",
         "rationale": "Integrity issues often require monitoring, verification, and detection of unauthorized changes."
     },
+    "key_management": {
+        "csf_function": "Protect",
+        "csf_code": "PR",
+        "rationale": (
+            "Key lifecycle management (generation, storage, rotation, retirement) "
+            "supports data security and credential protection outcomes."
+        ),
+    },
     "governance": {
         "csf_function": "Govern",
         "csf_code": "GV",
@@ -33,11 +41,16 @@ DOMAIN_TO_CSF = {
 }
 
 
+def normalize_domain(domain: str) -> str:
+    """Return the canonical domain key, e.g. "Key Management" -> "key_management"."""
+    return "_".join(str(domain).strip().lower().replace("-", " ").split())
+
+
 def apply_csf_mapping(result: dict) -> dict:
     mapped_results = []
 
     for metric in result["metric_results"]:
-        domain = metric["domain"]
+        domain = normalize_domain(metric["domain"])
         mapping = DOMAIN_TO_CSF.get(
             domain,
             {

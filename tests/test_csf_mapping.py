@@ -1,6 +1,6 @@
 import json
 
-from iack.mappings.csf_mapping import apply_csf_mapping, main
+from iack.mappings.csf_mapping import DOMAIN_TO_CSF, apply_csf_mapping, main, normalize_domain
 
 
 def make_scored_result():
@@ -190,3 +190,27 @@ def test_csf_mapping_main_writes_expected_file(monkeypatch, capsys, tmp_path):
     assert rc == 0
     assert "assessment_result_mapped.json" in captured.out
     assert (tmp_path / "data" / "output" / "assessment_result_mapped.json").exists()
+
+
+def test_every_pillar_has_a_csf_mapping():
+    for pillar in ("integrity", "authenticity", "confidentiality", "key_management"):
+        assert pillar in DOMAIN_TO_CSF
+
+
+def test_key_management_maps_to_protect():
+    result = make_scored_result()
+    result["metric_results"][0]["domain"] = "key_management"
+    mapped = apply_csf_mapping(result)
+    assert mapped["metric_results"][0]["csf_function"] == "Protect"
+    assert "Default mapping" not in mapped["metric_results"][0]["rationale"]
+
+
+def test_domain_names_are_normalized():
+    assert normalize_domain("Key Management") == "key_management"
+    assert normalize_domain(" key-management ") == "key_management"
+    assert normalize_domain("Integrity") == "integrity"
+
+    result = make_scored_result()
+    result["metric_results"][0]["domain"] = "Key Management"
+    mapped = apply_csf_mapping(result)
+    assert mapped["metric_results"][0]["csf_function"] == "Protect"

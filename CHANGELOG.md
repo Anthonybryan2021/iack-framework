@@ -7,11 +7,16 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 ## [Unreleased]
 
 ### Added
+- `docs/DEFINITION.md`: canonical definition of IACK (Integrity, Authenticity, Confidentiality, Key Management), the motto, what IACK does and does not do, and research directions that are not implemented.
+- NIST CSF mapping for the `key_management` domain (Protect). Key Management metrics previously fell back to the default "Identify" mapping.
 - GitHub Actions CI workflow for pytest, package build, and twine validation.
 - Repository release policy and semantic versioning guidance.
 - `scripts/verify-artifacts.py` to record and verify SHA-256 hashes of published artifacts, with tests and a CI check.
 
 ### Changed
+- CSF mapping normalises domain names, so "Key Management", "key-management" and "key_management" map the same way.
+- `docs/framework-summary.md` rewritten to match the canonical definition. It previously described an unimplemented model (Availability pillar, confidentiality proxy, "quantum-safe" and "AI-driven" claims). The file is now UTF-8.
+- README states the definition, motto and limits, and documents the CLI commands, which already exist.
 - README aligned with current packaged module usage and distribution scope.
 - The pipeline now verifies the previous run's artifacts against the manifest before regenerating them, and generates the MITRE mapping and manifest before committing, so they are included in the commit.
 - The artifact manifest uses repo-relative paths and LF-normalised hashes, so it verifies on any machine.
