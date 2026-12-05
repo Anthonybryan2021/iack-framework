@@ -149,3 +149,11 @@ def test_cli_reports_validation_errors(tmp_path, capsys):
     path.write_text(json.dumps(inventory), encoding="utf-8")
     assert main([str(path), "--weight", "0.1"]) == 1
     assert "years_to_crqc" in capsys.readouterr().out
+
+
+def test_template_is_valid_json_and_fails_until_filled_in():
+    template = Path(__file__).resolve().parents[1] / "templates" / "pqc-inventory-template.json"
+    inventory = json.loads(template.read_text(encoding="utf-8"))
+    errors = validate_inventory(inventory)
+    assert any("years_to_crqc" in e for e in errors)
+    assert any("not recognised" in e for e in errors)

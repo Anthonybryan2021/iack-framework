@@ -10,10 +10,33 @@ IACK is an open-source framework for evidence-based security assessment. Each me
 
 See [docs/DEFINITION.md](docs/DEFINITION.md) for the full definition, what IACK does not do, and which ideas are still research.
 
+## Quickstart
+
+```bash
+pip install iack-framework
+curl -O https://raw.githubusercontent.com/Anthonybryan2021/iack-framework/main/examples/assessment-input.json
+iack-validate assessment-input.json   # Validation passed.
+iack-score assessment-input.json      # overall_weighted_score 0.8: 3 metrics passed, 1 failed
+```
+
+Each metric in the result shows its score, whether it passed its threshold, and its confidence: high with 3 or more pieces of evidence, medium with 2, low with 1.
+
+**Post-quantum readiness:** follow the [first-pass guide](docs/guides/pqc-readiness-quickstart.md) and the [inventory template](templates/pqc-inventory-template.json).
+
 ## Install
 
-```powershell
-python -m pip install -e .
+From PyPI:
+
+```bash
+pip install iack-framework
+```
+
+From source, for development:
+
+```bash
+git clone https://github.com/Anthonybryan2021/iack-framework.git
+cd iack-framework
+pip install -e ".[dev]"
 ```
 
 ## Import
@@ -51,6 +74,10 @@ iack-pqc      examples/pqc-inventory.json --weight 0.1   # post-quantum readines
 ```
 
 `iack-pqc` reads a cryptographic inventory and prints three Key Management metrics: inventory coverage, harvest-now-decrypt-later exposure and post-quantum migration progress. Add them to your assessment and rebalance the weights so they sum to 1. The inventory must state its assumption for the years until a cryptographically relevant quantum computer, with a source. See [docs/DEFINITION.md](docs/DEFINITION.md#post-quantum-readiness-key-management).
+
+## Contributing
+
+Contributions are welcome, including use reports, documentation, tests and post-quantum algorithm classifications. Read [CONTRIBUTING.md](CONTRIBUTING.md), pick a [good first issue](https://github.com/Anthonybryan2021/iack-framework/labels/good%20first%20issue), or ask in [Discussions](https://github.com/Anthonybryan2021/iack-framework/discussions).
 
 ## Citation
 
