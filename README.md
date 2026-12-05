@@ -1,4 +1,4 @@
-﻿# IACK Framework
+﻿# IACK™ Framework
 
 **IACK** stands for **Integrity, Authenticity, Confidentiality, Key Management**: the four security properties it assesses.
 
@@ -51,3 +51,15 @@ iack-pqc      examples/pqc-inventory.json --weight 0.1   # post-quantum readines
 ```
 
 `iack-pqc` reads a cryptographic inventory and prints three Key Management metrics: inventory coverage, harvest-now-decrypt-later exposure and post-quantum migration progress. Add them to your assessment and rebalance the weights so they sum to 1. The inventory must state its assumption for the years until a cryptographically relevant quantum computer, with a source. See [docs/DEFINITION.md](docs/DEFINITION.md#post-quantum-readiness-key-management).
+
+## Citation
+
+If you use IACK in your work, please cite it. GitHub shows a **Cite this repository** button generated from [CITATION.cff](CITATION.cff).
+
+## License and copyright
+
+Copyright 2026 Félix Antonio Cepeda.
+
+Licensed under the [Apache License, Version 2.0](LICENSE). If you redistribute IACK or a derivative work, you must keep the copyright notice and the attribution in [NOTICE](NOTICE).
+
+IACK™ is a trademark of Félix Antonio Cepeda. The license does not grant permission to use the IACK name, except to describe the origin of the work.

@@ -6,6 +6,17 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-05
+
+### Fixed
+- License metadata. `pyproject.toml` declared MIT while the `LICENSE` file is the Apache License 2.0, so PyPI showed MIT for 0.2.0 and 0.3.0. Metadata now declares `Apache-2.0`.
+
+### Added
+- `NOTICE` file with the copyright and attribution that redistributors must keep (Apache License 2.0, Section 4(d)).
+- `CITATION.cff`, so the repository can be cited.
+- Copyright and SPDX license headers in all package source files.
+- License, copyright, trademark and citation sections in the README.
+
 ## [0.3.0] - 2026-12-05
 
 ### Added

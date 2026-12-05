@@ -1,3 +1,6 @@
+# Copyright 2026 Félix Antonio Cepeda
+# SPDX-License-Identifier: Apache-2.0
+
 """Post-quantum readiness metrics for the Key Management pillar.
 
 Turns a cryptographic inventory into three IACK metrics:
