@@ -49,6 +49,8 @@ Assessments may also include `governance` and `asset_management` metrics, which 
 | **KM-PQC-02** Harvest-now-decrypt-later exposure | 1 − (exposed assets ÷ public-key assets protecting confidentiality) |
 | **KM-PQC-03** Post-quantum migration progress | Post-quantum or hybrid assets ÷ public-key assets |
 
+See [How algorithms are classified](algorithm-classification.md) for the recognition order, token table and examples.
+
 - **Algorithm classification** follows NIST FIPS 203, 204 and 205 (ML-KEM, ML-DSA, SLH-DSA), SP 800-208 (LMS, XMSS) and NIST IR 8547. IR 8547 deprecates quantum-vulnerable public-key algorithms (RSA, DH, ECDH, DSA, ECDSA, EdDSA) after 2030 and disallows them after 2035.
 - **Not treated as quantum-vulnerable:** symmetric algorithms and hashes (AES, ChaCha20, SHA-2, SHA-3, HMAC).
 - **Hybrid schemes** (for example X25519MLKEM768) count as migrated. So does `sntrup761x25519-sha512`, the OpenSSH hybrid built on Streamlined NTRU Prime, even though NTRU Prime is not a NIST standard.
