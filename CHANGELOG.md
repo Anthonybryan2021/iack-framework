@@ -6,6 +6,9 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 
 ## [Unreleased]
 
+### Added
+- `iack-pqc --format table`: a readable, 80-column table of the three Key Management metrics, with the CRQC assumption and its source. The default `--format json` output is unchanged.
+
 ## [0.3.2] - 2026-12-05
 
 ### Notes
