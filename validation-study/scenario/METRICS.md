@@ -18,6 +18,8 @@ In the `evidence` list, cite the IDs of the evidence files you relied on, such a
 
 Two things count: **coverage** (how much of the scope) and **operation** (whether it actually works and is followed). A control that is deployed but never reviewed is not fully in place.
 
+**Systems run by a provider** (managed database, managed backup service, SaaS) are in scope. Count a control as covering them only if the evidence shows the provider covers it. "n/a, provider-managed" with nothing else is a gap in the evidence, not coverage.
+
 ## Evidence levels
 
 For each metric, also record the **strongest level of evidence** that supports your score, in the `evidence_level` field. The level caps the score, because a control can only be shown to work by evidence that shows it working.
@@ -34,6 +36,7 @@ How to use it:
 1. Find the strongest level of evidence available **for this metric**. A level counts only if that evidence covers the control being scored.
 2. That level sets the **maximum** score. Within that maximum, coverage and operation decide the score, using the anchors above.
 3. If evidence at a higher level **contradicts** a lower one, for example a log showing a policy is not followed, the higher-level evidence prevails, and it can lower the score.
+4. A **third-party statement or report** counts at the level of what you can actually see. If the evidence only says that a vendor or auditor states something, without the report's scope, period and result, treat it as `declarative`.
 
 The study records the evidence level separately from the score. When two assessors disagree, this shows whether they accepted different levels of evidence or judged the same evidence differently.
 

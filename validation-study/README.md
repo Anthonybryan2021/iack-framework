@@ -36,6 +36,8 @@ The study design and analysis plan are fixed in [PROTOCOL.md](PROTOCOL.md) befor
 
 4. **Part 2: post-quantum inventory.** Copy `templates/pqc-inventory.json` and build the inventory from E-13 (algorithms) and E-14 (retention and migration estimates):
    - Add **one asset per algorithm use** you identify. For example, a TLS connection usually has a key establishment asset and a signature asset.
+   - A TLS 1.2 cipher suite name such as `ECDHE-RSA-AES128-GCM-SHA256` contains both: `ECDHE` is the key establishment and `RSA` is the signature. Record each **once**. If another line of output already shows the key establishment, for example `Server Temp Key: ECDH`, don't record it twice.
+   - In `system`, use **only the 9 system names** listed in ORGANIZATION.md. Assign a component that is not a system itself, such as a certificate authority, to the system it serves.
    - For `key_establishment` and `encryption` assets, set `data_shelf_life_years` and `migration_time_years` from E-14, using your judgement where it does not say exactly.
    - Record symmetric KMS keys by their real algorithm (`AES-256-GCM`). IACK rejects `SYMMETRIC_DEFAULT`.
    - Leave `systems_total` at 9 and `years_to_crqc` at 15.
@@ -48,9 +50,17 @@ The study design and analysis plan are fixed in [PROTOCOL.md](PROTOCOL.md) befor
 
    If IACK rejects something, fix it and run again. Then note in the questionnaire what was unclear.
 
-5. **Questionnaire:** answer the questions in [QUESTIONNAIRE.md](QUESTIONNAIRE.md).
+5. **Check your submission:**
 
-6. **Submit privately** to the study coordinator: your `assessment.json`, your `pqc-inventory.json`, your questionnaire answers, and the time you spent. Do not post them publicly.
+   ```bash
+   python validation-study/analysis/check_submission.py assessment.json pqc-inventory.json
+   ```
+
+   It runs the IACK checks and the study checks: a valid `evidence_level` for every metric, scores within the cap for that level, the fixed values, and system names. Fix every **ERROR**. A **WARNING**, such as a score above the cap, may be deliberate. If so, explain it in the questionnaire.
+
+6. **Questionnaire:** answer the questions in [QUESTIONNAIRE.md](QUESTIONNAIRE.md).
+
+7. **Submit privately** to the study coordinator: your `assessment.json`, your `pqc-inventory.json`, your questionnaire answers, and the time you spent. Do not post them publicly.
 
 ## Privacy
 
