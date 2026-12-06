@@ -24,7 +24,8 @@ The study design and analysis plan are fixed in [PROTOCOL.md](PROTOCOL.md) befor
 
 3. **Part 1: the eight metrics.** Copy `templates/assessment.json` and replace `PARTICIPANT_CODE` with the code you were given. For each metric:
    - set `score` (0 to 1);
-   - list the evidence IDs you relied on in `evidence`, for example `["E-01", "E-02"]`.
+   - list the evidence IDs you relied on in `evidence`, for example `["E-01", "E-02"]`;
+   - set `evidence_level` to the strongest level that supports your score: `declarative`, `documented`, `observed` or `tested` (see "Evidence levels" in METRICS.md). The level caps the score.
 
    Then check your file:
 

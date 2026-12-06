@@ -50,7 +50,7 @@ def test_interpretation_labels():
     assert analyze.label_icc(0.8) == "good"
     assert analyze.label_kappa(0.35) == "fair"
     assert analyze.label_kappa(None) == "undefined"
-    assert analyze.label_kappa(-0.1) == "poor (below chance)"
+    assert analyze.label_kappa(-0.1) == "poor, below chance"
 
 
 # ------------------------------------------------ package consistency
@@ -93,11 +93,13 @@ MOCK_INVENTORY_ASSETS = [
 ]
 
 
-def mock_participant(scores, shelf_shift=0):
+def mock_participant(scores, shelf_shift=0, levels=None):
     assessment = json.loads((STUDY / "templates" / "assessment.json").read_text(encoding="utf-8"))
-    for metric, score in zip(assessment["metrics"], scores):
+    levels = levels or ["tested"] * len(scores)
+    for metric, score, level in zip(assessment["metrics"], scores, levels):
         metric["score"] = score
         metric["evidence"] = ["E-01", "E-02"] if metric["metric_id"] == "I-1" else ["E-09"]
+        metric["evidence_level"] = level
     inventory = json.loads((STUDY / "templates" / "pqc-inventory.json").read_text(encoding="utf-8"))
     inventory["assets"] = []
     for i, (system, algorithm, use, shelf, migration) in enumerate(MOCK_INVENTORY_ASSETS, start=1):
@@ -147,3 +149,74 @@ def test_end_to_end_report(tmp_path):
     assert "| I-1 | integrity |" in report
     assert "KM-PQC-02" in report
     assert "needs clearer guidance" in report  # P05 shifts every score by +0.35
+
+
+# ------------------------------------------------ Amendment 1: evidence levels
+
+def test_guide_lists_the_evidence_levels_and_caps_used_by_the_analysis():
+    guide = (STUDY / "scenario" / "METRICS.md").read_text(encoding="utf-8")
+    for level, cap in analyze.LEVEL_CAPS.items():
+        assert re.search(rf"\| `{level}` \|.*\*\*{cap}\*\* \|", guide), level
+    template = json.loads((STUDY / "templates" / "assessment.json").read_text(encoding="utf-8"))
+    assert all(m["evidence_level"] is None for m in template["metrics"])
+
+
+def test_scores_above_the_level_cap_are_reported():
+    base = [0.4, 0.5, 0.6, 0.3, 0.6, 0.5, 0.4, 0.3]
+    levels = ["declarative"] + ["tested"] * 7  # I-1 scored 0.4 with only declarative evidence
+    part1 = analyze.analyse_part1(
+        {"P01": {"assessment": mock_participant(base, levels=levels)[0], "inventory": None},
+         "P02": {"assessment": mock_participant(base)[0], "inventory": None}}
+    )
+    assert part1["evidence_levels"]["above_cap"] == [("P01", "I-1", 0.4, "declarative", 0.25)]
+
+
+def test_disagreements_are_split_into_evidence_level_and_judgement():
+    base = [0.4, 0.5, 0.6, 0.3, 0.6, 0.5, 0.4, 0.3]
+    higher = [round(x + 0.3, 2) for x in base]
+    # P02 differs from P01 by 0.3 everywhere. On I-1 they recorded different levels.
+    levels_p01 = ["documented"] + ["tested"] * 7
+    part1 = analyze.analyse_part1(
+        {"P01": {"assessment": mock_participant(base, levels=levels_p01)[0], "inventory": None},
+         "P02": {"assessment": mock_participant(higher)[0], "inventory": None}}
+    )
+    levels = part1["evidence_levels"]
+    assert levels["level_disagreements"] == 1
+    assert levels["judgement_disagreements"] == 7
+
+
+def test_missing_level_is_left_out_of_level_measures_only():
+    base = [0.4, 0.5, 0.6, 0.3, 0.6, 0.5, 0.4, 0.3]
+    assessment = mock_participant(base)[0]
+    assessment["metrics"][0]["evidence_level"] = "very good"
+    part1 = analyze.analyse_part1(
+        {"P01": {"assessment": assessment, "inventory": None},
+         "P02": {"assessment": mock_participant(base)[0], "inventory": None}}
+    )
+    assert part1["evidence_levels"]["missing"] == 1
+    assert part1["evidence_levels"]["kappa_metrics"] == 7
+    assert part1["per_metric"]["I-1"]["n"] == 2
+
+
+def test_report_includes_levels_and_reviewer_sensitivity(tmp_path):
+    base = [0.4, 0.5, 0.6, 0.3, 0.6, 0.5, 0.4, 0.3]
+    participants = {}
+    for n, shift in enumerate([0.0, 0.05, -0.05, 0.1, 0.3]):
+        scores = [min(1.0, max(0.0, round(x + shift, 2))) for x in base]
+        level = "observed" if n == 4 else "tested"
+        participants[f"P{n + 1:02d}"] = mock_participant(scores, shelf_shift=n, levels=[level] * 8)
+    write_submissions(tmp_path, participants)
+
+    output = tmp_path / "report.md"
+    assert analyze.main([str(tmp_path), "--reviewer", "P05", "--output", str(output)]) == 0
+    report = output.read_text(encoding="utf-8")
+    assert "### Evidence levels (Amendment 1)" in report
+    assert "Kappa on evidence level" in report
+    assert "Participant **P05** reviewed the scoring guide" in report
+    assert "P05 I-2: score 0.80 with `observed` (maximum 0.75)" in report
+
+
+def test_unknown_reviewer_code_is_an_error(tmp_path):
+    base = [0.4, 0.5, 0.6, 0.3, 0.6, 0.5, 0.4, 0.3]
+    write_submissions(tmp_path, {"P01": mock_participant(base), "P02": mock_participant(base)})
+    assert analyze.main([str(tmp_path), "--reviewer", "P09"]) == 1

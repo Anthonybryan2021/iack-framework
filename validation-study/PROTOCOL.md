@@ -79,7 +79,31 @@ With 8 metrics and around 10 assessors, the ICC estimate is imprecise. It is rep
 - Participants can withdraw their data until the results are published.
 - Contact details are used only to run the study and are not published.
 
-## 8. References
+## 8. Amendments
+
+### Amendment 1: evidence levels (2026-12-06, before any data was collected)
+
+**Reason.** A GRC reviewer pointed out that two auditors can read the same evidence and reach different scores if the scale does not say what counts as sufficient, partial or merely declarative evidence. The original guide graded coverage and operation, but not the kind of evidence.
+
+**Change.**
+
+- `scenario/METRICS.md` adds four **evidence levels**: `declarative`, `documented`, `observed` and `tested`. Each sets a maximum score (0.25, 0.5, 0.75 and 1.0). The examples are generic, not taken from the scenario.
+- Participants record the strongest level for each metric in a new `evidence_level` field.
+- The questionnaire adds question 9a, on how easy the levels were to apply.
+
+**Added measures**, computed by `analysis/analyze.py`:
+
+| Measure | What it shows |
+|---|---|
+| Per metric: how many assessors chose each level, and **Fleiss' kappa** on the level | Whether assessors accept the same level of evidence |
+| Scores **above the cap** for the level the assessor recorded | Whether the rule was applied. These are reported, not corrected. |
+| For each pair of assessors and metric whose scores differ by more than 0.15: whether their levels **differ** (an evidence-level disagreement) or **match** (a judgement disagreement) | Where disagreement comes from |
+
+A metric without a valid `evidence_level` is left out of these three measures only. Its score is still analysed.
+
+**Disclosure.** The reviewer also takes part as an assessor. Their data is analysed like everyone else's. The report states which participant code reviewed the guide, and repeats the Part 1 analysis without that participant (`--exclude CODE`), as a sensitivity check.
+
+## 9. References
 
 - Shrout, P. E., & Fleiss, J. L. (1979). Intraclass correlations: uses in assessing rater reliability. *Psychological Bulletin*, 86(2), 420–428.
 - Fleiss, J. L. (1971). Measuring nominal scale agreement among many raters. *Psychological Bulletin*, 76(5), 378–382.

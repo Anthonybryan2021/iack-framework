@@ -33,6 +33,9 @@ PASS_THRESHOLD = 0.7
 SD_FLAG = 0.15
 SPLIT_FLAG = 0.70
 MIN_PARTICIPANTS = 5
+DISAGREEMENT = 0.15  # pairwise score difference treated as a disagreement (Amendment 1)
+EVIDENCE_LEVELS = ("declarative", "documented", "observed", "tested")
+LEVEL_CAPS = {"declarative": 0.25, "documented": 0.5, "observed": 0.75, "tested": 1.0}
 
 
 # ---------------------------------------------------------------- statistics
@@ -120,7 +123,7 @@ def label_kappa(value: float | None) -> str:
     if value is None:
         return "undefined"
     if value < 0:
-        return "poor (below chance)"
+        return "poor, below chance"
     if value <= 0.20:
         return "slight"
     if value <= 0.40:
@@ -211,6 +214,46 @@ def analyse_part1(submissions: dict) -> dict:
         "states": states,
         "bands": bands,
         "per_participant": per_participant,
+        "evidence_levels": analyse_evidence_levels(by_metric, metric_ids, codes),
+    }
+
+
+def analyse_evidence_levels(by_metric: dict, metric_ids: list[str], codes: list[str]) -> dict:
+    """Amendment 1: agreement on evidence level, scores above the cap, and disagreement sources."""
+    levels = {
+        m: {c: by_metric[m][c].get("evidence_level") for c in codes} for m in metric_ids
+    }
+    valid = {m: {c: lv for c, lv in levels[m].items() if lv in EVIDENCE_LEVELS} for m in metric_ids}
+
+    counts = {m: Counter(valid[m].values()) for m in metric_ids}
+    complete = [m for m in metric_ids if len(valid[m]) == len(codes)]
+    kappa_counts = [[counts[m][lv] for lv in EVIDENCE_LEVELS] for m in complete]
+
+    above_cap = []
+    for m in metric_ids:
+        for code, level in valid[m].items():
+            score = float(by_metric[m][code]["score"])
+            if score > LEVEL_CAPS[level] + 1e-9:
+                above_cap.append((code, m, score, level, LEVEL_CAPS[level]))
+
+    level_disagreements = judgement_disagreements = 0
+    for m in metric_ids:
+        for a, b in combinations(sorted(valid[m]), 2):
+            diff = abs(float(by_metric[m][a]["score"]) - float(by_metric[m][b]["score"]))
+            if diff > DISAGREEMENT:
+                if valid[m][a] == valid[m][b]:
+                    judgement_disagreements += 1
+                else:
+                    level_disagreements += 1
+
+    return {
+        "counts": counts,
+        "missing": sum(len(codes) - len(valid[m]) for m in metric_ids),
+        "kappa": fleiss_kappa(kappa_counts) if len(complete) >= 1 and len(codes) >= 2 else None,
+        "kappa_metrics": len(complete),
+        "above_cap": above_cap,
+        "level_disagreements": level_disagreements,
+        "judgement_disagreements": judgement_disagreements,
     }
 
 
@@ -254,7 +297,51 @@ def fmt(value: float | None, digits: int = 2) -> str:
     return "n/a" if value is None else f"{value:.{digits}f}"
 
 
-def render(part1: dict, part2: dict, notes: list[str]) -> str:
+def render_evidence_levels(levels: dict) -> list[str]:
+    lines = ["### Evidence levels (Amendment 1)", "",
+             (f"- **Fleiss' kappa on evidence level:** {fmt(levels['kappa'])} "
+              f"({label_kappa(levels['kappa'])}), over {levels['kappa_metrics']} metrics where every "
+              "assessor recorded a valid level."),
+             f"- Missing or invalid `evidence_level` values: {levels['missing']}.", ""]
+    total = levels["level_disagreements"] + levels["judgement_disagreements"]
+    if total:
+        share = 100 * levels["level_disagreements"] / total
+        lines += [(f"- Pairwise disagreements (scores more than {DISAGREEMENT} apart): {total}. "
+                   f"**{levels['level_disagreements']}** with different evidence levels ({share:.0f}%), "
+                   f"**{levels['judgement_disagreements']}** with the same level (judgement)."), ""]
+    else:
+        lines += [f"- No pairwise disagreements above {DISAGREEMENT}.", ""]
+    lines += ["| Metric | " + " | ".join(EVIDENCE_LEVELS) + " |", "|---|" + "---|" * len(EVIDENCE_LEVELS)]
+    for metric_id, counter in levels["counts"].items():
+        lines.append(f"| {metric_id} | " + " | ".join(str(counter.get(lv, 0)) for lv in EVIDENCE_LEVELS) + " |")
+    lines.append("")
+    if levels["above_cap"]:
+        lines += ["Scores above the cap for the recorded level (reported, not corrected):", ""]
+        lines += [f"- {code} {metric}: score {score:.2f} with `{level}` (maximum {cap})"
+                  for code, metric, score, level, cap in levels["above_cap"]]
+    else:
+        lines.append("No score exceeds the cap for its recorded evidence level.")
+    return lines + [""]
+
+
+def render_sensitivity(full: dict, reduced: dict, reviewer: str) -> list[str]:
+    def top_state(part):
+        if not part["states"]:
+            return "n/a"
+        state, count = part["states"].most_common(1)[0]
+        return f"{state} ({count}/{len(part['participants'])})"
+
+    return ["## Sensitivity: without the participant who reviewed the guide", "",
+            f"Participant **{reviewer}** reviewed the scoring guide before the study (Amendment 1).", "",
+            "| | All participants | Without " + reviewer + " |", "|---|---|---|",
+            f"| ICC(2,1) | {fmt(full['icc'])} | {fmt(reduced['icc'])} |",
+            f"| Fleiss' kappa (pass/fail) | {fmt(full['kappa'])} | {fmt(reduced['kappa'])} |",
+            f"| Kappa on evidence level | {fmt(full['evidence_levels']['kappa'])} | "
+            f"{fmt(reduced['evidence_levels']['kappa'])} |",
+            f"| Most common run state | {top_state(full)} | {top_state(reduced)} |", ""]
+
+
+def render(part1: dict, part2: dict, notes: list[str], sensitivity: list[str] | None = None) -> str:
     n = len(part1["participants"])
     lines = ["# IACK validation study 1: results", ""]
     if n < MIN_PARTICIPANTS:
@@ -288,7 +375,8 @@ def render(part1: dict, part2: dict, notes: list[str]) -> str:
         band, c = counter.most_common(1)[0]
         lines.append(f"| {pillar} | {band} | {c}/{n} | {dict(counter)} |")
 
-    lines += ["", "## Part 2: post-quantum inventory", ""]
+    lines += [""] + render_evidence_levels(part1["evidence_levels"])
+    lines += ["## Part 2: post-quantum inventory", ""]
     if part2["errors"]:
         lines += ["Inventories rejected by `iack-pqc`:", ""] + \
                  [f"- {code}: {error}" for code, error in part2["errors"].items()] + [""]
@@ -307,6 +395,8 @@ def render(part1: dict, part2: dict, notes: list[str]) -> str:
         shelf_range = f"{min(shelf)} to {max(shelf)}" if shelf else "n/a"
         migration_range = f"{min(migration)} to {max(migration)}" if migration else "n/a"
         lines.append(f"| {system} | {category} | {use} | {len(values)} | {shelf_range} | {migration_range} |")
+    if sensitivity:
+        lines += [""] + sensitivity
     return "\n".join(lines) + "\n"
 
 
@@ -314,6 +404,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Analyse IACK validation study 1 submissions.")
     parser.add_argument("submissions", help="folder with one sub-folder per participant")
     parser.add_argument("--output", help="write the report to this file")
+    parser.add_argument("--reviewer", help="participant code of the assessor who reviewed the guide; "
+                        "adds the sensitivity analysis without them (Amendment 1)")
     args = parser.parse_args(argv)
 
     folder = Path(args.submissions)
@@ -324,7 +416,16 @@ def main(argv: list[str] | None = None) -> int:
     if len(submissions) < 2:
         print("At least 2 valid submissions are needed.")
         return 1
-    report = render(analyse_part1(submissions), analyse_part2(submissions), notes)
+    part1 = analyse_part1(submissions)
+    sensitivity = None
+    if args.reviewer:
+        if args.reviewer not in submissions:
+            print(f"Reviewer code not found among valid submissions: {args.reviewer}")
+            return 1
+        others = {code: data for code, data in submissions.items() if code != args.reviewer}
+        if len(others) >= 2:
+            sensitivity = render_sensitivity(part1, analyse_part1(others), args.reviewer)
+    report = render(part1, analyse_part2(submissions), notes, sensitivity)
     if args.output:
         Path(args.output).write_text(report, encoding="utf-8")
         print(f"Wrote: {args.output}")
