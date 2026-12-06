@@ -51,7 +51,7 @@ Assessments may also include `governance` and `asset_management` metrics, which 
 
 - **Algorithm classification** follows NIST FIPS 203, 204 and 205 (ML-KEM, ML-DSA, SLH-DSA), SP 800-208 (LMS, XMSS) and NIST IR 8547. IR 8547 deprecates quantum-vulnerable public-key algorithms (RSA, DH, ECDH, DSA, ECDSA, EdDSA) after 2030 and disallows them after 2035.
 - **Not treated as quantum-vulnerable:** symmetric algorithms and hashes (AES, ChaCha20, SHA-2, SHA-3, HMAC).
-- **Hybrid schemes** (for example X25519MLKEM768) count as migrated. So does `sntrup761x25519-sha512`, the OpenSSH hybrid built on Streamlined NTRU Prime, even though NTRU Prime is not a NIST standard.
+- **Hybrid schemes** (for example X25519MLKEM768) count as migrated. So does `sntrup761x25519-sha512`, the OpenSSH hybrid built on Streamlined NTRU Prime, even though NTRU Prime is not a NIST standard. FrodoKEM and Classic McEliece, which are standardized in ISO/IEC 18033-2:2006/Amd 2:2026 but not by NIST, are also recognised as post-quantum.
 - **Unrecognised algorithms** are rejected, not guessed.
 - **Exposure** uses Mosca's inequality. An asset is exposed when it uses a quantum-vulnerable algorithm for key establishment or encryption, and the data's shelf life plus the migration time is greater than the years until a cryptographically relevant quantum computer (CRQC).
 - **Signatures** are not exposed to harvest-now-decrypt-later, so they count towards migration progress only.

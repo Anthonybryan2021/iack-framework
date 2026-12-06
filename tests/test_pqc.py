@@ -53,6 +53,13 @@ def load_example():
         ("rsa-sha2-512", CATEGORY_VULNERABLE),
         ("sntrup761x25519-sha512", CATEGORY_HYBRID),
         ("mlkem768x25519-sha256", CATEGORY_HYBRID),
+        # FrodoKEM and Classic McEliece (ISO/IEC 18033-2:2006/Amd 2:2026)
+        ("FrodoKEM-640-AES", CATEGORY_PQC),
+        ("frodo976shake", CATEGORY_PQC),
+        ("x25519_frodo640aes", CATEGORY_HYBRID),
+        ("p256_frodo640aes", CATEGORY_HYBRID),
+        ("Classic McEliece 348864", CATEGORY_PQC),
+        ("mceliece6688128", CATEGORY_PQC),
         # TLS names
         ("ECDHE-RSA-AES128-GCM-SHA256", CATEGORY_VULNERABLE),
         ("TLS_AES_256_GCM_SHA384", CATEGORY_SYMMETRIC),
