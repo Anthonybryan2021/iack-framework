@@ -244,8 +244,8 @@ def test_check_script_reports_missing_level_cap_and_fixed_values():
     errors, warnings = check.check_assessment(assessment)
     assert any("I-2 evidence_level" in e for e in errors)
     assert any("A-1 weight and threshold" in e for e in errors)
-    assert warnings == ["I-1 score 0.9 is above the maximum 0.75 for 'observed' evidence "
-                        "(see Evidence levels in METRICS.md)"]
+    assert warnings == [("I-1 score 0.9 is above the maximum 0.75 for 'observed' evidence "
+                         "(see Evidence levels in METRICS.md)")]
 
 
 def test_check_script_rejects_system_names_outside_scope():
