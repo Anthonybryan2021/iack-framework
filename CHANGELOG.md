@@ -14,6 +14,7 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 - `iack-pqc --format table`: a readable, 80-column table of the three Key Management metrics, with the CRQC assumption and its source. The default `--format json` output is unchanged.
 - `validation-study/`: package for IACK validation study 1. It contains a pre-registered protocol, a fictional scenario with 14 evidence files, a scoring guide, participant templates, a questionnaire, and an analysis script. The script computes ICC(2,1), Fleiss' kappa, run state and band agreement, evidence overlap and post-quantum inventory spread, and is tested against published examples.
 - `iack.metrics.status`: `run_state`, `pillar_status` and `pillar_scores`, shared by the exporter and other consumers such as the validation study analysis.
+- `iack-pqc` now recognises FrodoKEM and Classic McEliece, including the hybrid names used by OpenSSL's oqs-provider (for example `x25519_frodo640aes`). Both are standardized in ISO/IEC 18033-2:2006/Amd 2:2026. BIKE is not added, because NIST chose HQC over it and no published standard was found; this is open on #52. Hybrids such as `x25519_mceliece348864` were previously classified as quantum-vulnerable and are now hybrid.
 
 ## [0.3.2] - 2026-12-05
 

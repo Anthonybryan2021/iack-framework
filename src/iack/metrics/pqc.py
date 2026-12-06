@@ -36,7 +36,13 @@ TABLE_WIDTH = 80  # fits an 80-column terminal
 
 # SNTRUP (Streamlined NTRU Prime) is not a NIST standard, but OpenSSH uses it in the
 # hybrid key exchange sntrup761x25519-sha512, so it is recognised as post-quantum.
-PQC_TOKENS = ("MLKEM", "MLDSA", "SLHDSA", "FNDSA", "HQC", "LMS", "HSS", "XMSS", "SNTRUP")
+# FrodoKEM and Classic McEliece are not NIST standards either; both are standardized
+# by ISO/IEC 18033-2:2006/Amd 2:2026. "FRODO" (not "FRODOKEM") is used because OpenSSL's
+# oqs-provider names the scheme without "KEM", e.g. frodo640aes, x25519_frodo640aes.
+PQC_TOKENS = (
+    "MLKEM", "MLDSA", "SLHDSA", "FNDSA", "HQC", "LMS", "HSS", "XMSS", "SNTRUP",
+    "FRODO", "MCELIECE",
+)
 VULNERABLE_TOKENS = (
     "RSA", "ECDSA", "ECDH", "EDDSA", "ED25519", "ED448", "X25519", "X448", "ECC",
     "CURVE25519", "CURVE448", "NISTP", "P256", "P384", "P521", "SECP", "BRAINPOOL",
