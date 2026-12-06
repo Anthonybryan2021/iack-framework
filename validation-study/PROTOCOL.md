@@ -1,0 +1,87 @@
+# IACK validation study 1: protocol
+
+**Status:** pre-registered. This protocol and the analysis code in `analysis/` are committed to the repository **before** any participant data is collected. Changes made after data collection starts will be listed in a "Deviations" section of the results, with reasons.
+
+## 1. Question
+
+IACK's scoring is deterministic: the same input always gives the same output. Whether different people **produce similar inputs** from the same evidence has not been tested. This study asks:
+
+1. How much do independent assessors' metric scores agree for the same organisation and evidence?
+2. Do they reach the same pass/fail results, run state and pillar bands?
+3. Which metrics, evidence or instructions cause the most disagreement?
+4. How much do post-quantum inventories built from the same discovery outputs differ, and how much does that change the `iack-pqc` results?
+
+The study measures **agreement between assessors**, not accuracy. There is no answer key.
+
+## 2. Design
+
+- **Scenario:** a fictional organisation (`scenario/ORGANIZATION.md`) with 14 evidence files. The evidence includes realistic partial gaps, so scoring requires judgement.
+- **Part 1:** eight metrics, two per pillar (`scenario/METRICS.md`). Weights (0.125 each) and thresholds (0.7) are fixed, so only scores and cited evidence vary.
+- **Part 2:** a post-quantum inventory built from E-13 and E-14, with `systems_total = 9` and `years_to_crqc = 15` fixed. The CRQC value is a study parameter, not a prediction.
+- **Independence:** participants work alone and do not discuss the scenario until the study closes (`README.md`). Answers to clarification questions are sent to all participants.
+- **Pilot:** one or two people complete the full task first, to check the time estimate and remove ambiguities that are not intended. Pilot data is not included in the results. Any change to the scenario after the pilot is recorded as a deviation.
+
+## 3. Participants
+
+- **Target:** 8 to 12 participants with hands-on experience in security assessment, audit, GRC, or cryptography and key management.
+- **Minimum for analysis:** 5 complete submissions.
+- **Recruitment:** an open call on the project's GitHub Discussions and the maintainer's professional network. Participants are volunteers and are not paid.
+- **Exclusion:** submissions that fail `iack-validate` after one request to fix them; submissions where the participant reports having discussed the scenario with another participant.
+
+## 4. Data collected
+
+- `assessment.json`: eight scores and their cited evidence IDs.
+- `pqc-inventory.json`: the participant's inventory.
+- Questionnaire answers (`QUESTIONNAIRE.md`), including experience and time spent.
+
+Submissions are stored privately under participant codes. Raw submissions are not published. Anonymised scores (participant code replaced by `P01`, `P02`, …) are published with the results, unless a participant withdraws.
+
+## 5. Analysis plan
+
+Everything below is computed by `analysis/analyze.py`, which is published now.
+
+### Part 1: metric scores
+
+| Measure | What it shows |
+|---|---|
+| Per metric: mean, standard deviation, minimum, maximum, range, interquartile range | Where assessors disagree most |
+| **ICC(2,1)**: two-way random effects, absolute agreement, single rater (Shrout & Fleiss, 1979) across the 8 metrics × all assessors | Overall agreement on scores |
+| **Fleiss' kappa** on pass/fail (score ≥ 0.7) across the 8 metrics | Agreement on pass/fail decisions |
+| Share of assessors who reach the most common **run state** (Passed / Review / Action Required) | Agreement on the overall result |
+| Per pillar: share of assessors who reach the most common **band** (good / watch / action) | Agreement on pillar status |
+| Per metric: mean pairwise **Jaccard similarity** of cited evidence | Whether assessors rely on the same evidence |
+
+### Part 2: post-quantum inventory
+
+| Measure | What it shows |
+|---|---|
+| Per KM-PQC metric: mean, standard deviation, range | How much inventory choices change the result |
+| Number of assets per inventory (min, median, max) | How differently people define an asset |
+| Per algorithm and use: how many assessors recorded it, and the spread of `data_shelf_life_years` and `migration_time_years` they gave | Which judgements drive the differences |
+
+### Interpretation thresholds (fixed in advance)
+
+- **ICC:** below 0.50 poor; 0.50 to 0.75 moderate; 0.75 to 0.90 good; above 0.90 excellent (Koo & Li, 2016).
+- **Fleiss' kappa:** below 0 poor (agreement below chance); 0 to 0.20 slight; 0.21 to 0.40 fair; 0.41 to 0.60 moderate; 0.61 to 0.80 substantial; above 0.80 almost perfect (Landis & Koch, 1977).
+- **Practical threshold:** a metric whose scores have a standard deviation above **0.15**, or whose pass/fail split is closer than 70/30, is flagged as needing clearer guidance.
+
+With 8 metrics and around 10 assessors, the ICC estimate is imprecise. It is reported with this caveat and is not treated as a definitive reliability figure.
+
+## 6. Outcomes and publication
+
+- The results, the anonymised data and the analysis output are published in this repository under `validation-study/results/`, **whatever they show**. That includes poor agreement.
+- Metrics or instructions flagged by the analysis lead to concrete issues for the next IACK version.
+- Participants are credited by name if they choose, or remain anonymous.
+
+## 7. Ethics and privacy
+
+- The scenario is fictional. No real organisation's data is used.
+- Participants can withdraw their data until the results are published.
+- Contact details are used only to run the study and are not published.
+
+## 8. References
+
+- Shrout, P. E., & Fleiss, J. L. (1979). Intraclass correlations: uses in assessing rater reliability. *Psychological Bulletin*, 86(2), 420–428.
+- Fleiss, J. L. (1971). Measuring nominal scale agreement among many raters. *Psychological Bulletin*, 76(5), 378–382.
+- Koo, T. K., & Li, M. Y. (2016). A guideline of selecting and reporting intraclass correlation coefficients for reliability research. *Journal of Chiropractic Medicine*, 15(2), 155–163.
+- Landis, J. R., & Koch, G. G. (1977). The measurement of observer agreement for categorical data. *Biometrics*, 33(1), 159–174.

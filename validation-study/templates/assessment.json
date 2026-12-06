@@ -1,0 +1,87 @@
+{
+  "assessment_id": "vs1-PARTICIPANT_CODE",
+  "system_name": "Larkspur Valley Health Co-op (fictional)",
+  "assessment_date": "2026-12-01",
+  "metrics": [
+    {
+      "metric_id": "I-1",
+      "metric_name": "File integrity monitoring",
+      "domain": "integrity",
+      "weight": 0.125,
+      "threshold": 0.7,
+      "confidence_rule": "evidence_count",
+      "score": null,
+      "evidence": []
+    },
+    {
+      "metric_id": "I-2",
+      "metric_name": "Configuration change control",
+      "domain": "integrity",
+      "weight": 0.125,
+      "threshold": 0.7,
+      "confidence_rule": "evidence_count",
+      "score": null,
+      "evidence": []
+    },
+    {
+      "metric_id": "A-1",
+      "metric_name": "Multi-factor authentication",
+      "domain": "authenticity",
+      "weight": 0.125,
+      "threshold": 0.7,
+      "confidence_rule": "evidence_count",
+      "score": null,
+      "evidence": []
+    },
+    {
+      "metric_id": "A-2",
+      "metric_name": "Service-to-service authentication",
+      "domain": "authenticity",
+      "weight": 0.125,
+      "threshold": 0.7,
+      "confidence_rule": "evidence_count",
+      "score": null,
+      "evidence": []
+    },
+    {
+      "metric_id": "C-1",
+      "metric_name": "Encryption at rest",
+      "domain": "confidentiality",
+      "weight": 0.125,
+      "threshold": 0.7,
+      "confidence_rule": "evidence_count",
+      "score": null,
+      "evidence": []
+    },
+    {
+      "metric_id": "C-2",
+      "metric_name": "Access reviews",
+      "domain": "confidentiality",
+      "weight": 0.125,
+      "threshold": 0.7,
+      "confidence_rule": "evidence_count",
+      "score": null,
+      "evidence": []
+    },
+    {
+      "metric_id": "K-1",
+      "metric_name": "Key rotation and lifecycle",
+      "domain": "key_management",
+      "weight": 0.125,
+      "threshold": 0.7,
+      "confidence_rule": "evidence_count",
+      "score": null,
+      "evidence": []
+    },
+    {
+      "metric_id": "K-2",
+      "metric_name": "Key access control and logging",
+      "domain": "key_management",
+      "weight": 0.125,
+      "threshold": 0.7,
+      "confidence_rule": "evidence_count",
+      "score": null,
+      "evidence": []
+    }
+  ]
+}
