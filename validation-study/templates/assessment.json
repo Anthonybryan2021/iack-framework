@@ -12,7 +12,8 @@
       "confidence_rule": "evidence_count",
       "score": null,
       "evidence": [],
-      "evidence_level": null
+      "evidence_level": null,
+      "coverage": null
     },
     {
       "metric_id": "I-2",
@@ -23,7 +24,8 @@
       "confidence_rule": "evidence_count",
       "score": null,
       "evidence": [],
-      "evidence_level": null
+      "evidence_level": null,
+      "coverage": null
     },
     {
       "metric_id": "A-1",
@@ -34,7 +36,8 @@
       "confidence_rule": "evidence_count",
       "score": null,
       "evidence": [],
-      "evidence_level": null
+      "evidence_level": null,
+      "coverage": null
     },
     {
       "metric_id": "A-2",
@@ -45,7 +48,8 @@
       "confidence_rule": "evidence_count",
       "score": null,
       "evidence": [],
-      "evidence_level": null
+      "evidence_level": null,
+      "coverage": null
     },
     {
       "metric_id": "C-1",
@@ -56,7 +60,8 @@
       "confidence_rule": "evidence_count",
       "score": null,
       "evidence": [],
-      "evidence_level": null
+      "evidence_level": null,
+      "coverage": null
     },
     {
       "metric_id": "C-2",
@@ -67,7 +72,8 @@
       "confidence_rule": "evidence_count",
       "score": null,
       "evidence": [],
-      "evidence_level": null
+      "evidence_level": null,
+      "coverage": null
     },
     {
       "metric_id": "K-1",
@@ -78,7 +84,8 @@
       "confidence_rule": "evidence_count",
       "score": null,
       "evidence": [],
-      "evidence_level": null
+      "evidence_level": null,
+      "coverage": null
     },
     {
       "metric_id": "K-2",
@@ -89,7 +96,8 @@
       "confidence_rule": "evidence_count",
       "score": null,
       "evidence": [],
-      "evidence_level": null
+      "evidence_level": null,
+      "coverage": null
     }
   ]
 }

@@ -93,13 +93,15 @@ MOCK_INVENTORY_ASSETS = [
 ]
 
 
-def mock_participant(scores, shelf_shift=0, levels=None):
+def mock_participant(scores, shelf_shift=0, levels=None, in_scope=9):
     assessment = json.loads((STUDY / "templates" / "assessment.json").read_text(encoding="utf-8"))
     levels = levels or ["tested"] * len(scores)
     for metric, score, level in zip(assessment["metrics"], scores, levels):
         metric["score"] = score
         metric["evidence"] = ["E-01", "E-02"] if metric["metric_id"] == "I-1" else ["E-09"]
         metric["evidence_level"] = level
+        if level in ("observed", "tested"):
+            metric["coverage"] = {"covered": min(5, in_scope), "in_scope": in_scope, "unit": "systems"}
     inventory = json.loads((STUDY / "templates" / "pqc-inventory.json").read_text(encoding="utf-8"))
     inventory["assets"] = []
     for i, (system, algorithm, use, shelf, migration) in enumerate(MOCK_INVENTORY_ASSETS, start=1):
@@ -159,6 +161,9 @@ def test_guide_lists_the_evidence_levels_and_caps_used_by_the_analysis():
         assert re.search(rf"\| `{level}` \|.*\*\*{cap}\*\* \|", guide), level
     template = json.loads((STUDY / "templates" / "assessment.json").read_text(encoding="utf-8"))
     assert all(m["evidence_level"] is None for m in template["metrics"])
+    assert all(m["coverage"] is None for m in template["metrics"])
+    for rule in ("named owner", "full cycle", "Contradiction", "`coverage` field"):
+        assert rule in guide, rule
 
 
 def test_scores_above_the_level_cap_are_reported():
@@ -183,6 +188,23 @@ def test_disagreements_are_split_into_evidence_level_and_judgement():
     levels = part1["evidence_levels"]
     assert levels["level_disagreements"] == 1
     assert levels["judgement_disagreements"] == 7
+    assert levels["scope_disagreements"] == 0
+
+
+def test_same_level_disagreements_with_a_different_scope_are_counted_apart():
+    base = [0.4, 0.5, 0.6, 0.3, 0.6, 0.5, 0.4, 0.3]
+    higher = [round(x + 0.3, 2) for x in base]
+    # Same level everywhere; P02 counted 6 systems in scope instead of 9.
+    part1 = analyze.analyse_part1(
+        {"P01": {"assessment": mock_participant(base)[0], "inventory": None},
+         "P02": {"assessment": mock_participant(higher, in_scope=6)[0], "inventory": None}}
+    )
+    levels = part1["evidence_levels"]
+    assert levels["scope_disagreements"] == 8
+    assert levels["judgement_disagreements"] == 0
+    assert levels["scopes"]["I-1"] == {(9, "systems"): 1, (6, "systems"): 1}
+    report = "\n".join(analyze.render_evidence_levels(levels))
+    assert "| I-1 | 6 systems (1), 9 systems (1) |" in report
 
 
 def test_missing_level_is_left_out_of_level_measures_only():
@@ -246,6 +268,22 @@ def test_check_script_reports_missing_level_cap_and_fixed_values():
     assert any("A-1 weight and threshold" in e for e in errors)
     assert warnings == [("I-1 score 0.9 is above the maximum 0.75 for 'observed' evidence "
                          "(see Evidence levels in METRICS.md)")]
+
+
+def test_check_script_requires_coverage_for_observed_and_tested():
+    assessment, _ = mock_participant([0.4, 0.5, 0.6, 0.3, 0.6, 0.5, 0.4, 0.3],
+                                     levels=["documented", "observed"] + ["tested"] * 6)
+    assert assessment["metrics"][0]["coverage"] is None  # not needed for documented
+    assessment["metrics"][1]["coverage"] = None
+    assessment["metrics"][2]["coverage"] = {"covered": 12, "in_scope": 10, "unit": "accounts"}
+    assessment["metrics"][3]["coverage"] = {"covered": 3, "in_scope": 9, "unit": ""}
+    assessment["metrics"][4]["coverage"] = {"covered": "all", "in_scope": 9, "unit": "systems"}
+    errors, _ = check.check_assessment(assessment)
+    assert any(e.startswith("I-2 coverage is required for 'observed'") for e in errors)
+    assert any(e.startswith("A-1 coverage must satisfy") for e in errors)
+    assert any(e.startswith("A-2 coverage unit") for e in errors)
+    assert any(e.startswith("C-1 coverage covered and in_scope must be whole numbers") for e in errors)
+    assert not any(e.startswith("I-1 coverage") for e in errors)
 
 
 def test_check_script_rejects_system_names_outside_scope():
