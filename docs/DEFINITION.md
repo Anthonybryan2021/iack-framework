@@ -1,5 +1,7 @@
 # IACK: Canonical Definition
 
+> Versión en español: [docs/es/DEFINICION.md](es/DEFINICION.md). If the two differ, this English version prevails.
+
 This page is the single source of truth for what IACK is. The README, the documentation, the website (iack.ai) and any graphic should agree with it. If they do not, this page wins and the other material should be corrected.
 
 ## Name
