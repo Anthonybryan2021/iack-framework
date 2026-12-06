@@ -29,7 +29,10 @@ import argparse
 import json
 import re
 import sys
+import textwrap
 from pathlib import Path
+
+TABLE_WIDTH = 80  # fits an 80-column terminal
 
 # SNTRUP (Streamlined NTRU Prime) is not a NIST standard, but OpenSSH uses it in the
 # hybrid key exchange sntrup761x25519-sha512, so it is recognised as post-quantum.
@@ -219,6 +222,59 @@ def compute_pqc_metrics(inventory: dict, weight: float, threshold: float = 0.7) 
     return metrics
 
 
+def _detail(metric: dict) -> str:
+    """One short sentence saying what the score counts, from the metric's details."""
+    details = metric["details"]
+    if metric["metric_id"] == "KM-PQC-01":
+        return f"{details['systems_inventoried']} of {details['systems_total']} systems inventoried"
+    if metric["metric_id"] == "KM-PQC-02":
+        exposed = details["exposed_assets"]
+        text = f"{len(exposed)} of {details['confidentiality_assets']} exposed"
+        return f"{text}: {', '.join(exposed)}" if exposed else text
+    return f"{len(details['post_quantum_or_hybrid'])} of {details['public_key_assets']} migrated"
+
+
+def format_table(metrics: list[dict]) -> str:
+    """Render the metrics as a plain-text table that fits TABLE_WIDTH columns.
+
+    The CRQC assumption and its source are always included, so a reader sees the
+    assumption behind the exposure score.
+    """
+    id_width, score_width = len("KM-PQC-01"), 5
+    name_width = max(len(m["metric_name"]) for m in metrics)
+    detail_column = id_width + 2 + score_width + 2 + name_width + 2
+    detail_width = TABLE_WIDTH - detail_column
+
+    lines = [
+        "IACK post-quantum readiness (Key Management)",
+        "",
+        f"{'ID':<{id_width}}  {'Score':<{score_width}}  {'Metric':<{name_width}}  Detail",
+    ]
+    for metric in metrics:
+        prefix = (
+            f"{metric['metric_id']:<{id_width}}  "
+            f"{metric['score']:<{score_width}.2f}  "
+            f"{metric['metric_name']:<{name_width}}  "
+        )
+        wrapped = textwrap.wrap(_detail(metric), width=detail_width) or [""]
+        lines.append(prefix + wrapped[0])
+        lines.extend(" " * detail_column + part for part in wrapped[1:])
+
+    assumption = next(m for m in metrics if m["metric_id"] == "KM-PQC-02")["details"]
+    lines.append("")
+    lines.extend(textwrap.wrap(
+        f"Assumption: {assumption['years_to_crqc']} years until a cryptographically "
+        "relevant quantum computer (CRQC).",
+        width=TABLE_WIDTH,
+    ))
+    lines.extend(textwrap.wrap(
+        f"Source: {assumption['years_to_crqc_source']}",
+        width=TABLE_WIDTH,
+        subsequent_indent="  ",
+    ))
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Compute IACK post-quantum readiness metrics from a cryptographic inventory."
@@ -232,6 +288,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--threshold", type=float, default=0.7, help="pass threshold for each metric (default 0.7)"
+    )
+    parser.add_argument(
+        "--format",
+        choices=("json", "table"),
+        default="json",
+        help="output format: json (default, for tools) or table (for reading in a terminal)",
     )
     parser.add_argument("--output", help="write the metrics to this file instead of printing")
     args = parser.parse_args(argv)
@@ -253,7 +315,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"- {error}")
         return 1
 
-    text = json.dumps(metrics, indent=2)
+    if args.format == "table":
+        text = format_table(metrics)
+    else:
+        text = json.dumps(metrics, indent=2)
     if args.output:
         Path(args.output).write_text(text + "\n", encoding="utf-8")
         print(f"Wrote: {args.output}")

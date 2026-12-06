@@ -11,6 +11,7 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 
 ### Added
 - Spanish translation of the canonical definition: `docs/es/DEFINICION.md`. The English `docs/DEFINITION.md` prevails if they differ, and it links to the translation.
+- `iack-pqc --format table`: a readable, 80-column table of the three Key Management metrics, with the CRQC assumption and its source. The default `--format json` output is unchanged.
 - `validation-study/`: package for IACK validation study 1. It contains a pre-registered protocol, a fictional scenario with 14 evidence files, a scoring guide, participant templates, a questionnaire, and an analysis script. The script computes ICC(2,1), Fleiss' kappa, run state and band agreement, evidence overlap and post-quantum inventory spread, and is tested against published examples.
 - `iack.metrics.status`: `run_state`, `pillar_status` and `pillar_scores`, shared by the exporter and other consumers such as the validation study analysis.
 
