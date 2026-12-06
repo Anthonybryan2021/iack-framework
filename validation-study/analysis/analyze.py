@@ -336,8 +336,8 @@ def render_sensitivity(full: dict, reduced: dict, reviewer: str) -> list[str]:
             "| | All participants | Without " + reviewer + " |", "|---|---|---|",
             f"| ICC(2,1) | {fmt(full['icc'])} | {fmt(reduced['icc'])} |",
             f"| Fleiss' kappa (pass/fail) | {fmt(full['kappa'])} | {fmt(reduced['kappa'])} |",
-            f"| Kappa on evidence level | {fmt(full['evidence_levels']['kappa'])} | "
-            f"{fmt(reduced['evidence_levels']['kappa'])} |",
+            (f"| Kappa on evidence level | {fmt(full['evidence_levels']['kappa'])} | "
+             f"{fmt(reduced['evidence_levels']['kappa'])} |"),
             f"| Most common run state | {top_state(full)} | {top_state(reduced)} |", ""]
 
 
