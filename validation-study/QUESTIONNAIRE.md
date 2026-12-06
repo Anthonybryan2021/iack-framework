@@ -14,6 +14,7 @@ Answer briefly. Copy the questions into your reply.
 7. Were the scoring anchors in METRICS.md enough to choose a score? What would you change?
 8. Was any evidence ambiguous or contradictory? Which file, and how did you interpret it?
 9. Did you score coverage and operation together, as METRICS.md asks, or weigh one more than the other?
+9a. Were the evidence levels (declarative, documented, observed, tested) easy to apply? For which metric was the level hardest to decide, and why?
 
 ## Part 2: post-quantum inventory
 10. How many assets did you record, and how did you decide what counts as one asset?
