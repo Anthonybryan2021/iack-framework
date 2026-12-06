@@ -55,7 +55,7 @@ Las evaluaciones también pueden incluir métricas de `governance` (gobernanza) 
 
 - **La clasificación de algoritmos** sigue NIST FIPS 203, 204 y 205 (ML-KEM, ML-DSA, SLH-DSA), NIST SP 800-208 (LMS, XMSS) y NIST IR 8547. IR 8547 depreca los algoritmos de clave pública vulnerables a computación cuántica (RSA, DH, ECDH, DSA, ECDSA, EdDSA) después de 2030 y los prohíbe después de 2035.
 - **No se consideran vulnerables a computación cuántica:** los algoritmos simétricos y los hashes (AES, ChaCha20, SHA-2, SHA-3, HMAC).
-- **Los esquemas híbridos** (por ejemplo, X25519MLKEM768) cuentan como migrados. También `sntrup761x25519-sha512`, el híbrido de OpenSSH basado en Streamlined NTRU Prime, aunque NTRU Prime no sea un estándar de NIST.
+- **Los esquemas híbridos** (por ejemplo, X25519MLKEM768) cuentan como migrados. También `sntrup761x25519-sha512`, el híbrido de OpenSSH basado en Streamlined NTRU Prime, aunque NTRU Prime no sea un estándar de NIST. FrodoKEM y Classic McEliece, que están estandarizados en ISO/IEC 18033-2:2006/Amd 2:2026 pero no por NIST, también se reconocen como post-cuánticos.
 - **Los algoritmos no reconocidos** se rechazan, no se adivinan.
 - **La exposición** usa la desigualdad de Mosca. Un activo está expuesto cuando usa un algoritmo vulnerable a computación cuántica para el establecimiento de claves o el cifrado, y la vida útil de los datos más el tiempo de migración es mayor que los años hasta que exista un ordenador cuántico criptográficamente relevante (CRQC).
 - **Las firmas** no están expuestas a *harvest-now-decrypt-later*, así que solo cuentan para el progreso de la migración.
