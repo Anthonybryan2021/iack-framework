@@ -6,8 +6,13 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 
 ## [Unreleased]
 
+### Fixed
+- Pillar scores in the metrics export used only the **last** metric of each pillar. When a pillar had several metrics, the others were ignored. A pillar's score is now the weighted average of all its metrics, with weights normalised within the pillar. Published results do not change for assessments with one metric per pillar, including the bundled input.
+
 ### Added
 - Spanish translation of the canonical definition: `docs/es/DEFINICION.md`. The English `docs/DEFINITION.md` prevails if they differ, and it links to the translation.
+- `validation-study/`: package for IACK validation study 1. It contains a pre-registered protocol, a fictional scenario with 14 evidence files, a scoring guide, participant templates, a questionnaire, and an analysis script. The script computes ICC(2,1), Fleiss' kappa, run state and band agreement, evidence overlap and post-quantum inventory spread, and is tested against published examples.
+- `iack.metrics.status`: `run_state`, `pillar_status` and `pillar_scores`, shared by the exporter and other consumers such as the validation study analysis.
 
 ## [0.3.2] - 2026-12-05
 
