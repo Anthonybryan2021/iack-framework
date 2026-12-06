@@ -220,3 +220,44 @@ def test_unknown_reviewer_code_is_an_error(tmp_path):
     base = [0.4, 0.5, 0.6, 0.3, 0.6, 0.5, 0.4, 0.3]
     write_submissions(tmp_path, {"P01": mock_participant(base), "P02": mock_participant(base)})
     assert analyze.main([str(tmp_path), "--reviewer", "P09"]) == 1
+
+
+# ------------------------------------------------ participant check script (Amendment 2)
+
+spec_check = importlib.util.spec_from_file_location("check_submission", STUDY / "analysis" / "check_submission.py")
+check = importlib.util.module_from_spec(spec_check)
+spec_check.loader.exec_module(check)
+
+
+def test_check_script_accepts_a_complete_submission():
+    assessment, inventory = mock_participant([0.4, 0.5, 0.6, 0.3, 0.6, 0.5, 0.4, 0.3])
+    inventory["systems_total"] = 9
+    errors, warnings = check.check_assessment(assessment)
+    assert errors == [] and warnings == []
+    assert check.check_inventory(inventory) == []
+
+
+def test_check_script_reports_missing_level_cap_and_fixed_values():
+    assessment, _ = mock_participant([0.9, 0.5, 0.6, 0.3, 0.6, 0.5, 0.4, 0.3],
+                                     levels=["observed", None] + ["tested"] * 6)
+    assessment["metrics"][2]["weight"] = 0.2
+    errors, warnings = check.check_assessment(assessment)
+    assert any("I-2 evidence_level" in e for e in errors)
+    assert any("A-1 weight and threshold" in e for e in errors)
+    assert warnings == ["I-1 score 0.9 is above the maximum 0.75 for 'observed' evidence "
+                        "(see Evidence levels in METRICS.md)"]
+
+
+def test_check_script_rejects_system_names_outside_scope():
+    _, inventory = mock_participant([0.4] * 8)
+    inventory["assets"][0]["system"] = "internal-ca"
+    errors = check.check_inventory(inventory)
+    assert any("'internal-ca' is not one of the 9 systems" in e for e in errors)
+
+
+def test_check_script_cli(tmp_path, capsys):
+    assessment, inventory = mock_participant([0.4] * 8)
+    (tmp_path / "a.json").write_text(json.dumps(assessment), encoding="utf-8")
+    (tmp_path / "i.json").write_text(json.dumps(inventory), encoding="utf-8")
+    assert check.main([str(tmp_path / "a.json"), str(tmp_path / "i.json")]) == 0
+    assert "Submission looks complete." in capsys.readouterr().out

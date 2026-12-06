@@ -103,6 +103,22 @@ A metric without a valid `evidence_level` is left out of these three measures on
 
 **Disclosure.** The reviewer also takes part as an assessor. Their data is analysed like everyone else's. The report states which participant code reviewed the guide, and repeats the Part 1 analysis without that participant (`--exclude CODE`), as a sensitivity check.
 
+### Amendment 2: clarifications from the dry run (2026-12-06, before any data was collected)
+
+**Reason.** A dry run of the full task (`pilot/DRY-RUN.md`) found two problems and three unclear instructions that would cause disagreement nobody intended.
+
+**Change.**
+
+- **System names:** `README.md` requires the 9 system names from ORGANIZATION.md. In the dry run, recording the internal CA as its own system inflated inventory coverage from 7 to 8 of 9.
+- **TLS 1.2 cipher suites:** `README.md` explains that a name such as `ECDHE-RSA-…` contains one key establishment and one signature, each recorded once.
+- **Provider-run systems:** `METRICS.md` states that they are in scope, and that "n/a, provider-managed" is a gap in the evidence, not coverage.
+- **Third-party statements:** `METRICS.md` states that a vendor's or auditor's claim, without the report's scope, period and result, is `declarative`.
+- **Check script:** a new `analysis/check_submission.py` lets participants check their files before submitting: IACK validation, `evidence_level`, score caps, fixed values and system names.
+
+**Unchanged:** the scenario, the evidence files, the metrics and the analysis plan.
+
+**Still required:** the dry run cannot confirm how long the task takes, so the human pilot in §2 is still needed before recruitment.
+
 ## 9. References
 
 - Shrout, P. E., & Fleiss, J. L. (1979). Intraclass correlations: uses in assessing rater reliability. *Psychological Bulletin*, 86(2), 420–428.
