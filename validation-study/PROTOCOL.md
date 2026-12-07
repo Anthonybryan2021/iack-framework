@@ -119,6 +119,23 @@ A metric without a valid `evidence_level` is left out of these three measures on
 
 **Still required:** the dry run cannot confirm how long the task takes, so the human pilot in §2 is still needed before recruitment.
 
+### Amendment 3: evidence-level grid review (2026-12-06, before any data was collected)
+
+**Reason.** The GRC reviewer from Amendment 1 reviewed the evidence-level grid, level by level. The main concern: assessors at the same level can still diverge if `observed` and `tested` do not say what coverage means, because two assessors can read the same export against different totals.
+
+**Change** to `scenario/METRICS.md`, following the review:
+
+- **Declarative:** a management-approved, dated policy sits toward the top of the range; an unsupported vendor or personal claim toward the bottom. No sub-level was added.
+- **Documented:** requires a named owner (person or role) and an approval or effective date; otherwise the evidence is `declarative`.
+- **Observed:** must state its scope, as covered items out of in-scope items. A point-in-time state shows coverage, not operation.
+- **Tested:** must cover at least one full cycle of the control, and "acted on" means anomalies reviewed and actions recorded and followed up. Logs kept but not reviewed are `observed`.
+- **Contradiction rule clarified,** answering the reviewer's question: evidence showing a control failing never raises the level. The level falls to the strongest evidence that still supports the control, and the score falls within that cap. A generic example is given.
+- **New `coverage` field** (`covered`, `in_scope`, `unit`), required for `observed` and `tested`, `null` otherwise. `analysis/check_submission.py` checks it. The questionnaire adds question 9b.
+
+**Added measure,** computed by `analysis/analyze.py`: pairwise disagreements at the same level are split into those where the assessors counted a **different scope** (in-scope number or unit) and those with the same scope (judgement). The report lists, per metric, the scopes assessors counted.
+
+**Unchanged:** the scenario, the evidence files, the eight metrics, the level caps, and the primary measures (ICC and kappa on scores).
+
 ## 9. References
 
 - Shrout, P. E., & Fleiss, J. L. (1979). Intraclass correlations: uses in assessing rater reliability. *Psychological Bulletin*, 86(2), 420–428.

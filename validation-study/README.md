@@ -25,7 +25,8 @@ The study design and analysis plan are fixed in [PROTOCOL.md](PROTOCOL.md) befor
 3. **Part 1: the eight metrics.** Copy `templates/assessment.json` and replace `PARTICIPANT_CODE` with the code you were given. For each metric:
    - set `score` (0 to 1);
    - list the evidence IDs you relied on in `evidence`, for example `["E-01", "E-02"]`;
-   - set `evidence_level` to the strongest level that supports your score: `declarative`, `documented`, `observed` or `tested` (see "Evidence levels" in METRICS.md). The level caps the score.
+   - set `evidence_level` to the strongest level that supports your score: `declarative`, `documented`, `observed` or `tested` (see "Evidence levels" in METRICS.md). The level caps the score;
+   - for `observed` and `tested`, set `coverage` to what you counted, for example `{"covered": 7, "in_scope": 10, "unit": "servers"}`. Otherwise leave it `null`.
 
    Then check your file:
 
@@ -56,7 +57,7 @@ The study design and analysis plan are fixed in [PROTOCOL.md](PROTOCOL.md) befor
    python validation-study/analysis/check_submission.py assessment.json pqc-inventory.json
    ```
 
-   It runs the IACK checks and the study checks: a valid `evidence_level` for every metric, scores within the cap for that level, the fixed values, and system names. Fix every **ERROR**. A **WARNING**, such as a score above the cap, may be deliberate. If so, explain it in the questionnaire.
+   It runs the IACK checks and the study checks: a valid `evidence_level` for every metric, `coverage` where the level needs it, scores within the cap for that level, the fixed values, and system names. Fix every **ERROR**. A **WARNING**, such as a score above the cap, may be deliberate. If so, explain it in the questionnaire.
 
 6. **Questionnaire:** answer the questions in [QUESTIONNAIRE.md](QUESTIONNAIRE.md).
 

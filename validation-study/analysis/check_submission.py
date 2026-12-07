@@ -6,7 +6,7 @@
 Usage:
     python validation-study/analysis/check_submission.py assessment.json pqc-inventory.json
 
-It runs the IACK checks and the study-specific checks: evidence levels, score caps,
+It runs the IACK checks and the study-specific checks: evidence levels, coverage, score caps,
 fixed values and system names. It changes nothing; it only reports.
 """
 from __future__ import annotations
@@ -23,6 +23,7 @@ SYSTEMS = (
     "imaging-pacs", "build-signing", "hr-app", "file-shares",
 )
 LEVEL_CAPS = {"declarative": 0.25, "documented": 0.5, "observed": 0.75, "tested": 1.0}
+COVERAGE_LEVELS = ("observed", "tested")
 FIXED_WEIGHT, FIXED_THRESHOLD = 0.125, 0.7
 FIXED_SYSTEMS_TOTAL, FIXED_YEARS_TO_CRQC = 9, 15
 
@@ -41,9 +42,28 @@ def check_assessment(assessment: dict) -> tuple[list[str], list[str]]:
                 f"{metric_id} score {metric['score']} is above the maximum {LEVEL_CAPS[level]} for "
                 f"'{level}' evidence (see Evidence levels in METRICS.md)"
             )
+        errors.extend(check_coverage(metric_id, level, metric.get("coverage")))
         if metric.get("weight") != FIXED_WEIGHT or metric.get("threshold") != FIXED_THRESHOLD:
             errors.append(f"{metric_id} weight and threshold must stay at {FIXED_WEIGHT} and {FIXED_THRESHOLD}")
     return errors, warnings
+
+
+def check_coverage(metric_id: str, level: object, coverage: object) -> list[str]:
+    """Amendment 3: observed and tested evidence must state its scope."""
+    if level not in COVERAGE_LEVELS:
+        return []
+    example = '{"covered": 7, "in_scope": 10, "unit": "servers"}'
+    if not isinstance(coverage, dict):
+        return [f"{metric_id} coverage is required for '{level}' evidence, for example {example}"]
+    covered, in_scope, unit = coverage.get("covered"), coverage.get("in_scope"), coverage.get("unit")
+    if not all(isinstance(v, int) and not isinstance(v, bool) for v in (covered, in_scope)):
+        return [f"{metric_id} coverage covered and in_scope must be whole numbers, for example {example}"]
+    errors = []
+    if in_scope < 1 or not 0 <= covered <= in_scope:
+        errors.append(f"{metric_id} coverage must satisfy 0 <= covered <= in_scope and in_scope >= 1")
+    if not isinstance(unit, str) or not unit.strip():
+        errors.append(f"{metric_id} coverage unit must name what you counted, such as \"servers\" or \"accounts\"")
+    return errors
 
 
 def check_inventory(inventory: dict) -> list[str]:

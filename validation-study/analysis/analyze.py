@@ -35,6 +35,7 @@ SPLIT_FLAG = 0.70
 MIN_PARTICIPANTS = 5
 DISAGREEMENT = 0.15  # pairwise score difference treated as a disagreement (Amendment 1)
 EVIDENCE_LEVELS = ("declarative", "documented", "observed", "tested")
+COVERAGE_LEVELS = ("observed", "tested")  # levels that must state their scope (Amendment 3)
 LEVEL_CAPS = {"declarative": 0.25, "documented": 0.5, "observed": 0.75, "tested": 1.0}
 
 
@@ -218,6 +219,19 @@ def analyse_part1(submissions: dict) -> dict:
     }
 
 
+def scope_of(metric: dict) -> tuple[int, str] | None:
+    """Amendment 3: the (in_scope, unit) an assessor counted, or None if not given or not valid."""
+    if metric.get("evidence_level") not in COVERAGE_LEVELS:
+        return None
+    coverage = metric.get("coverage")
+    if not isinstance(coverage, dict):
+        return None
+    in_scope, unit = coverage.get("in_scope"), coverage.get("unit")
+    if not isinstance(in_scope, int) or isinstance(in_scope, bool) or not isinstance(unit, str):
+        return None
+    return in_scope, unit.strip().lower()
+
+
 def analyse_evidence_levels(by_metric: dict, metric_ids: list[str], codes: list[str]) -> dict:
     """Amendment 1: agreement on evidence level, scores above the cap, and disagreement sources."""
     levels = {
@@ -236,15 +250,18 @@ def analyse_evidence_levels(by_metric: dict, metric_ids: list[str], codes: list[
             if score > LEVEL_CAPS[level] + 1e-9:
                 above_cap.append((code, m, score, level, LEVEL_CAPS[level]))
 
-    level_disagreements = judgement_disagreements = 0
+    scopes = {m: {c: scope_of(by_metric[m][c]) for c in valid[m]} for m in metric_ids}
+    level_disagreements = judgement_disagreements = scope_disagreements = 0
     for m in metric_ids:
         for a, b in combinations(sorted(valid[m]), 2):
             diff = abs(float(by_metric[m][a]["score"]) - float(by_metric[m][b]["score"]))
             if diff > DISAGREEMENT:
-                if valid[m][a] == valid[m][b]:
-                    judgement_disagreements += 1
-                else:
+                if valid[m][a] != valid[m][b]:
                     level_disagreements += 1
+                elif scopes[m][a] and scopes[m][b] and scopes[m][a] != scopes[m][b]:
+                    scope_disagreements += 1
+                else:
+                    judgement_disagreements += 1
 
     return {
         "counts": counts,
@@ -254,6 +271,8 @@ def analyse_evidence_levels(by_metric: dict, metric_ids: list[str], codes: list[
         "above_cap": above_cap,
         "level_disagreements": level_disagreements,
         "judgement_disagreements": judgement_disagreements,
+        "scope_disagreements": scope_disagreements,
+        "scopes": {m: Counter(s for s in scopes[m].values() if s) for m in metric_ids},
     }
 
 
@@ -303,18 +322,28 @@ def render_evidence_levels(levels: dict) -> list[str]:
               f"({label_kappa(levels['kappa'])}), over {levels['kappa_metrics']} metrics where every "
               "assessor recorded a valid level."),
              f"- Missing or invalid `evidence_level` values: {levels['missing']}.", ""]
-    total = levels["level_disagreements"] + levels["judgement_disagreements"]
+    scope = levels.get("scope_disagreements", 0)
+    total = levels["level_disagreements"] + levels["judgement_disagreements"] + scope
     if total:
         share = 100 * levels["level_disagreements"] / total
         lines += [(f"- Pairwise disagreements (scores more than {DISAGREEMENT} apart): {total}. "
                    f"**{levels['level_disagreements']}** with different evidence levels ({share:.0f}%), "
-                   f"**{levels['judgement_disagreements']}** with the same level (judgement)."), ""]
+                   f"**{scope}** with the same level but a different counted scope, "
+                   f"**{levels['judgement_disagreements']}** with the same level and scope (judgement)."), ""]
     else:
         lines += [f"- No pairwise disagreements above {DISAGREEMENT}.", ""]
     lines += ["| Metric | " + " | ".join(EVIDENCE_LEVELS) + " |", "|---|" + "---|" * len(EVIDENCE_LEVELS)]
     for metric_id, counter in levels["counts"].items():
         lines.append(f"| {metric_id} | " + " | ".join(str(counter.get(lv, 0)) for lv in EVIDENCE_LEVELS) + " |")
     lines.append("")
+    scoped = {m: c for m, c in levels.get("scopes", {}).items() if c}
+    if scoped:
+        lines += ["Scope counted by assessors with `observed` or `tested` evidence (Amendment 3):", "",
+                  "| Metric | In scope (number of assessors) |", "|---|---|"]
+        for metric_id, counter in scoped.items():
+            cells = ", ".join(f"{n} {unit} ({k})" for (n, unit), k in sorted(counter.items()))
+            lines.append(f"| {metric_id} | {cells} |")
+        lines.append("")
     if levels["above_cap"]:
         lines += ["Scores above the cap for the recorded level (reported, not corrected):", ""]
         lines += [f"- {code} {metric}: score {score:.2f} with `{level}` (maximum {cap})"
