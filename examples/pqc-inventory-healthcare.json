@@ -12,7 +12,7 @@
       "system": "demo-patient-portal",
       "algorithm": "ECDHE-X25519",
       "use": "key_establishment",
-      "data_shelf_life_years": 6,
+      "data_shelf_life_years": 20,
       "migration_time_years": 2,
       "evidence": ["synthetic-portal-tls-profile"]
     },

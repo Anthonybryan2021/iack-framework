@@ -260,6 +260,10 @@ def test_healthcare_example_inventory_scores():
     metrics = {m["metric_id"]: m for m in compute_pqc_metrics(inventory, weight=0.1)}
     assert set(metrics) == {"KM-PQC-01", "KM-PQC-02", "KM-PQC-03"}
     assert metrics["KM-PQC-01"]["score"] == round(6 / 8, 4)
-    assert metrics["KM-PQC-02"]["score"] == round(1 - 2 / 4, 4)
-    assert metrics["KM-PQC-02"]["details"]["exposed_assets"] == ["CLINIC-03", "CLINIC-05"]
+    assert metrics["KM-PQC-02"]["score"] == round(1 - 3 / 4, 4)
+    assert metrics["KM-PQC-02"]["details"]["exposed_assets"] == [
+        "CLINIC-01",
+        "CLINIC-03",
+        "CLINIC-05",
+    ]
     assert metrics["KM-PQC-03"]["score"] == round(2 / 6, 4)
