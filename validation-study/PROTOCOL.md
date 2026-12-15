@@ -136,6 +136,23 @@ A metric without a valid `evidence_level` is left out of these three measures on
 
 **Unchanged:** the scenario, the evidence files, the eight metrics, the level caps, and the primary measures (ICC and kappa on scores).
 
+### Amendment 4: human pilot (2026-12-15, before any data was collected)
+
+**Reason.** The human pilot required by §2 was run by one person who will not take part (see `pilot/PILOT.md`). It took 300 minutes, not the estimated 2 to 3 hours, and showed places where the instructions, not the assessor's judgement, could cause disagreement.
+
+**Changes:**
+
+- **Time estimate:** 3 to 5 hours, and the task may be split over several sessions.
+- **Retention rule (Part 2):** a connection or key gets the longest retention of any data it protects.
+- **Algorithm names:** new `scenario/ALGORITHMS.md`, kept in sync with `iack-pqc` by a test.
+- **Coverage unit per metric:** fixed in METRICS.md and checked by `check_submission.py`. This narrows Amendment 3: the unit is no longer the assessor's choice, while what counts as in scope still is. The analysis of scope disagreements is unchanged.
+- **A-2:** defines a service connection, including connections to provider-run services.
+- **E-09:** states where the settings came from.
+- **Scoring anchors:** significant gaps in both coverage and operation belong at 0.25, not 0.5.
+- **`assessment_date`:** set to the date the participant finishes.
+
+**Unchanged:** the organisation, the other evidence files, the eight metrics, the level caps, the fixed values and the primary measures. The pilot's scores are not data and are not published.
+
 ## 9. References
 
 - Shrout, P. E., & Fleiss, J. L. (1979). Intraclass correlations: uses in assessing rater reliability. *Psychological Bulletin*, 86(2), 420–428.

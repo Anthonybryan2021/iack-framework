@@ -24,6 +24,11 @@ SYSTEMS = (
 )
 LEVEL_CAPS = {"declarative": 0.25, "documented": 0.5, "observed": 0.75, "tested": 1.0}
 COVERAGE_LEVELS = ("observed", "tested")
+# Amendment 4: the unit each metric's coverage is counted in (METRICS.md).
+COVERAGE_UNITS = {
+    "I-1": "systems", "I-2": "systems", "A-1": "accounts", "A-2": "service connections",
+    "C-1": "systems", "C-2": "systems", "K-1": "keys and certificates", "K-2": "keys",
+}
 FIXED_WEIGHT, FIXED_THRESHOLD = 0.125, 0.7
 FIXED_SYSTEMS_TOTAL, FIXED_YEARS_TO_CRQC = 9, 15
 
@@ -61,8 +66,11 @@ def check_coverage(metric_id: str, level: object, coverage: object) -> list[str]
     errors = []
     if in_scope < 1 or not 0 <= covered <= in_scope:
         errors.append(f"{metric_id} coverage must satisfy 0 <= covered <= in_scope and in_scope >= 1")
+    expected = COVERAGE_UNITS.get(metric_id)
     if not isinstance(unit, str) or not unit.strip():
         errors.append(f"{metric_id} coverage unit must name what you counted, such as \"servers\" or \"accounts\"")
+    elif expected and unit.strip().lower() != expected:
+        errors.append(f"{metric_id} coverage unit must be \"{expected}\" (see the metrics table in METRICS.md), not \"{unit}\"")
     return errors
 
 

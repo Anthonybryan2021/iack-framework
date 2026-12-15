@@ -1,5 +1,7 @@
 # E-09: Encryption at rest settings
 
+Exported on 2026-11-18 from the cloud provider console and the endpoint management tool. The imaging-pacs and hr-app rows are statements by their vendors.
+
 | System | Data | Encryption at rest | Key |
 |---|---|---|---|
 | ehr-db | Clinical records | Enabled (provider transparent data encryption) | KMS key `ehr-tde` |

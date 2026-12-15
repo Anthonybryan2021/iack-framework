@@ -12,8 +12,8 @@ In the `evidence` list, cite the IDs of the evidence files you relied on, such a
 |---|---|
 | **1.0** | Fully in place across the whole scope; the evidence shows it working; no material gaps |
 | **0.75** | In place, with minor gaps that have limited impact |
-| **0.5** | Partly in place; significant gaps in coverage or operation |
-| **0.25** | Minimal or ad hoc; exists on paper or in a small part of the scope |
+| **0.5** | Partly in place; significant gaps in coverage **or** operation |
+| **0.25** | Minimal or ad hoc; exists on paper or in a small part of the scope; or significant gaps in **both** coverage and operation |
 | **0.0** | Absent, or the evidence contradicts it |
 
 Two things count: **coverage** (how much of the scope) and **operation** (whether it actually works and is followed). A control that is deployed but never reviewed is not fully in place.
@@ -52,13 +52,15 @@ The study records the evidence level and coverage separately from the score. Whe
 
 ## The eight metrics
 
-| ID | Pillar (`domain`) | Metric | What to judge |
-|---|---|---|---|
-| **I-1** | `integrity` | File integrity monitoring | Are critical systems covered by FIM, and are its alerts reviewed? |
-| **I-2** | `integrity` | Configuration change control | Are changes approved and recorded, and is configuration drift detected and fixed? |
-| **A-1** | `authenticity` | Multi-factor authentication | Is MFA enforced for staff, administrators and remote access, and how strong is it? |
-| **A-2** | `authenticity` | Service-to-service authentication | Do systems authenticate each other with strong, managed credentials? |
-| **C-1** | `confidentiality` | Encryption at rest | Is sensitive data encrypted where it is stored? |
-| **C-2** | `confidentiality` | Access reviews | Is access to sensitive data reviewed regularly, and are findings acted on? |
-| **K-1** | `key_management` | Key rotation and lifecycle | Are keys and certificates rotated, and retired keys handled? |
-| **K-2** | `key_management` | Key access control and logging | Is access to keys restricted and logged, and are the logs kept? |
+| ID | Pillar (`domain`) | Metric | What to judge | Coverage unit |
+|---|---|---|---|---|
+| **I-1** | `integrity` | File integrity monitoring | Are critical systems covered by FIM, and are its alerts reviewed? | systems |
+| **I-2** | `integrity` | Configuration change control | Are changes approved and recorded, and is configuration drift detected and fixed? | systems |
+| **A-1** | `authenticity` | Multi-factor authentication | Is MFA enforced for staff, administrators and remote access, and how strong is it? | accounts |
+| **A-2** | `authenticity` | Service-to-service authentication | Do systems authenticate each other with strong, managed credentials? | service connections |
+| **C-1** | `confidentiality` | Encryption at rest | Is sensitive data encrypted where it is stored? | systems |
+| **C-2** | `confidentiality` | Access reviews | Is access to sensitive data reviewed regularly, and are findings acted on? | systems |
+| **K-1** | `key_management` | Key rotation and lifecycle | Are keys and certificates rotated, and retired keys handled? | keys and certificates |
+| **K-2** | `key_management` | Key access control and logging | Is access to keys restricted and logged, and are the logs kept? | keys |
+
+**Coverage unit.** For `observed` and `tested` evidence, count `coverage` in the unit given above, so that all assessors count the same kind of thing. Deciding what is **in scope** stays your judgement. For A-2, a service connection is a connection where one system authenticates to another, including connections to provider-run services.
