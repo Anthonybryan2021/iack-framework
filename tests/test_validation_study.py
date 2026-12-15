@@ -101,7 +101,8 @@ def mock_participant(scores, shelf_shift=0, levels=None, in_scope=9):
         metric["evidence"] = ["E-01", "E-02"] if metric["metric_id"] == "I-1" else ["E-09"]
         metric["evidence_level"] = level
         if level in ("observed", "tested"):
-            metric["coverage"] = {"covered": min(5, in_scope), "in_scope": in_scope, "unit": "systems"}
+            metric["coverage"] = {"covered": min(5, in_scope), "in_scope": in_scope,
+                                  "unit": check.COVERAGE_UNITS[metric["metric_id"]]}
     inventory = json.loads((STUDY / "templates" / "pqc-inventory.json").read_text(encoding="utf-8"))
     inventory["assets"] = []
     for i, (system, algorithm, use, shelf, migration) in enumerate(MOCK_INVENTORY_ASSETS, start=1):
@@ -275,7 +276,7 @@ def test_check_script_requires_coverage_for_observed_and_tested():
                                      levels=["documented", "observed"] + ["tested"] * 6)
     assert assessment["metrics"][0]["coverage"] is None  # not needed for documented
     assessment["metrics"][1]["coverage"] = None
-    assessment["metrics"][2]["coverage"] = {"covered": 12, "in_scope": 10, "unit": "accounts"}
+    assessment["metrics"][2]["coverage"] = {"covered": 12, "in_scope": 10, "unit": "accounts"}  # A-1
     assessment["metrics"][3]["coverage"] = {"covered": 3, "in_scope": 9, "unit": ""}
     assessment["metrics"][4]["coverage"] = {"covered": "all", "in_scope": 9, "unit": "systems"}
     errors, _ = check.check_assessment(assessment)
@@ -299,3 +300,27 @@ def test_check_script_cli(tmp_path, capsys):
     (tmp_path / "i.json").write_text(json.dumps(inventory), encoding="utf-8")
     assert check.main([str(tmp_path / "a.json"), str(tmp_path / "i.json")]) == 0
     assert "Submission looks complete." in capsys.readouterr().out
+
+
+def test_check_script_requires_the_coverage_unit_from_metrics_md():
+    assessment, _ = mock_participant([0.4, 0.5, 0.6, 0.3, 0.6, 0.5, 0.4, 0.3])
+    assessment["metrics"][1]["coverage"] = {"covered": 15, "in_scope": 18, "unit": "changes"}  # I-2
+    assessment["metrics"][6]["coverage"] = {"covered": 2, "in_scope": 6, "unit": "Keys and certificates"}  # K-1
+    errors, _ = check.check_assessment(assessment)
+    assert any(e.startswith('I-2 coverage unit must be "systems"') for e in errors)
+    assert not any(e.startswith("K-1 coverage") for e in errors)  # case does not matter
+    guide = (STUDY / "scenario" / "METRICS.md").read_text(encoding="utf-8")
+    for metric_id, unit in check.COVERAGE_UNITS.items():
+        assert f"| **{metric_id}** |" in guide and f" {unit} |" in guide
+
+
+def test_algorithm_table_matches_iack_pqc():
+    from iack.metrics.pqc import classify_algorithm
+
+    table = (STUDY / "scenario" / "ALGORITHMS.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `([^`]+)` \| [^|]+ \| `([a-z_]+)` \|$", table, flags=re.MULTILINE)
+    assert len(rows) >= 15
+    for name, category in rows:
+        assert classify_algorithm(name) == category, name
+    # The table tells participants not to record a bare curve name; keep that true.
+    assert classify_algorithm("prime256v1") is None

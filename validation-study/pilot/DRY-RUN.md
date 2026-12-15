@@ -26,6 +26,8 @@ The goal was to find broken steps and unclear instructions before a person spend
 
 At a careful technical reading pace of 150 to 200 words per minute, reading alone takes roughly **20 to 30 minutes**. Scoring 8 metrics, building an inventory of about 14 assets and answering the questionnaire come on top. The 2 to 3 hour estimate is plausible, but **unconfirmed**.
 
+> **Update (2026-12-15):** the human pilot took **300 minutes**, 95 of them reading. This estimate was far too low; see [PILOT.md](PILOT.md).
+
 ## Findings
 
 | # | Finding | Effect | Change |
