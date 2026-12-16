@@ -187,3 +187,23 @@ def test_read_previous_score(gm, tmp_path):
     assert gm.read_previous_score(current) is None
     current.write_text("﻿" + json.dumps({"overview": {"iackScore": 82}}), encoding="utf-8")
     assert gm.read_previous_score(current) == 82
+
+
+def test_pillar_score_uses_every_metric_in_the_pillar(gm, assessment):
+    # Two integrity metrics: the pillar must average them, not keep the last one.
+    assessment["metrics"].append(
+        {
+            "metric_id": "I-2",
+            "metric_name": "Second integrity control",
+            "domain": "integrity",
+            "weight": 0.0,
+            "threshold": 0.7,
+            "confidence_rule": "evidence_count",
+            "score": 0.2,
+            "evidence": ["e1"],
+        }
+    )
+    payload = gm.build_payload(assessment, input_name="x.json")
+    integrity = next(p for p in payload["overview"]["pillars"] if p["name"] == "Integrity")
+    first = next(m for m in assessment["metrics"] if m["domain"].lower() == "integrity")
+    assert integrity["score"] == round(first["score"] * 100)

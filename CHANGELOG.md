@@ -6,6 +6,21 @@ The format is inspired by Keep a Changelog, and version numbers follow Semantic 
 
 ## [Unreleased]
 
+### Fixed
+- Pillar scores in the metrics export used only the **last** metric of each pillar. When a pillar had several metrics, the others were ignored. A pillar's score is now the weighted average of all its metrics, with weights normalised within the pillar. Published results do not change for assessments with one metric per pillar, including the bundled input.
+
+### Added
+- Validation study 1, Amendment 2 (before any data collection): clarifications from a dry run (`validation-study/pilot/DRY-RUN.md`). Participants use only the 9 system names and record each part of a TLS 1.2 cipher suite once. Provider-run systems are in scope, and unverified third-party statements count as `declarative`. A new `analysis/check_submission.py` lets participants check their files before submitting.
+- Validation study 1: `validation-study/CLARIFICATIONS.md`, a public log of answers to participants' questions about the scenario. First entry: the 3 break-glass accounts in E-06 are in addition to the 120 active accounts.
+- Validation study 1, Amendment 4 (before any data collection): changes from the human pilot (`validation-study/pilot/PILOT.md`). The time estimate is now 3 to 5 hours; Part 2 uses the longest retention of the data a connection protects; a new `scenario/ALGORITHMS.md` explains algorithm names, tested against `iack-pqc`; each metric has a fixed coverage unit, checked by `check_submission.py`; E-09 states its source; the 0.25 anchor covers gaps in both coverage and operation.
+- Validation study 1, Amendment 3 (before any data collection): the GRC reviewer's review of the evidence-level grid. `documented` needs a named owner and a date; `observed` and `tested` record their scope in a new `coverage` field; `tested` needs a full cycle with findings followed up; the contradiction rule is clarified with an example. The analysis separates disagreements caused by a different counted scope.
+- Validation study 1, Amendment 1 (before any data collection): four evidence levels (`declarative`, `documented`, `observed`, `tested`) that cap the score. Participants record the level, and the analysis reports agreement on levels, scores above the cap, how many disagreements come from different levels versus judgement, and a sensitivity check without the participant who reviewed the guide.
+- Spanish translation of the canonical definition: `docs/es/DEFINICION.md`. The English `docs/DEFINITION.md` prevails if they differ, and it links to the translation.
+- `iack-pqc --format table`: a readable, 80-column table of the three Key Management metrics, with the CRQC assumption and its source. The default `--format json` output is unchanged.
+- `validation-study/`: package for IACK validation study 1. It contains a pre-registered protocol, a fictional scenario with 14 evidence files, a scoring guide, participant templates, a questionnaire, and an analysis script. The script computes ICC(2,1), Fleiss' kappa, run state and band agreement, evidence overlap and post-quantum inventory spread, and is tested against published examples.
+- `iack.metrics.status`: `run_state`, `pillar_status` and `pillar_scores`, shared by the exporter and other consumers such as the validation study analysis.
+- `iack-pqc` now recognises FrodoKEM and Classic McEliece, including the hybrid names used by OpenSSL's oqs-provider (for example `x25519_frodo640aes`). Both are standardized in ISO/IEC 18033-2:2006/Amd 2:2026. BIKE is not added, because NIST chose HQC over it and no published standard was found; this is open on #52. Hybrids such as `x25519_mceliece348864` were previously classified as quantum-vulnerable and are now hybrid.
+
 ## [0.3.2] - 2026-12-05
 
 ### Notes

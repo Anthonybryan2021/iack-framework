@@ -25,6 +25,7 @@ if str(SRC) not in sys.path:
 
 from iack.domains import DISPLAY_NAMES, PILLARS, normalize_domain
 from iack.metrics.model import score_assessment
+from iack.metrics.status import pillar_scores, pillar_status, run_state
 from iack.validators.assessment_validator import validate_assessment
 
 CONFIDENCE_RANK = {"low": 0, "medium": 1, "high": 2}
@@ -67,14 +68,6 @@ def build_data_kind(assessment: dict) -> str:
     return declared if isinstance(declared, str) and declared.strip() else "assessment"
 
 
-def build_status(score: int, failed: int) -> str:
-    if failed == 0:
-        return "Passed"
-    if failed <= 2 and score >= 70:
-        return "Review"
-    return "Action Required"
-
-
 def weakest_confidence(metric_results: list[dict]) -> str:
     """Overall confidence is the lowest confidence of any metric (weakest link)."""
     levels = [m["confidence"] for m in metric_results if m.get("confidence") in CONFIDENCE_RANK]
@@ -108,16 +101,6 @@ def build_changes(manifest_present: bool) -> list[str]:
     else:
         changes.append("Artifact hash manifest not detected.")
     return changes
-
-
-def pillar_status(score: int | None) -> str:
-    if score is None:
-        return "not-measured"
-    if score >= 85:
-        return "good"
-    if score >= 70:
-        return "watch"
-    return "action"
 
 
 def format_duration(seconds: float) -> str:
@@ -161,9 +144,7 @@ def build_payload(
     result = score_assessment(assessment)
     metrics = result["metric_results"]
 
-    pillar_scores = {
-        normalize_domain(item["domain"]): round(item["score"] * 100) for item in metrics
-    }
+    scores_by_pillar = pillar_scores(metrics)
     overall_score = round(result["overall_weighted_score"] * 100)
     passed = result["metrics_passed"]
     failed = result["metrics_failed"]
@@ -180,7 +161,7 @@ def build_payload(
 
     pillars = []
     for key in PILLARS:
-        score = pillar_scores.get(key)
+        score = scores_by_pillar.get(key)
         pillars.append(
             {"name": DISPLAY_NAMES[key], "score": score, "status": pillar_status(score)}
         )
@@ -190,7 +171,7 @@ def build_payload(
         "runId": run_id,
         "overview": {
             "iackScore": overall_score,
-            "validationStatus": build_status(overall_score, failed),
+            "validationStatus": run_state(overall_score, failed),
             "confidence": weakest_confidence(metrics),
             "openFindings": failed,
             "findings": findings,
@@ -216,7 +197,7 @@ def build_payload(
             ],
         },
         "integrity": {
-            "score": pillar_scores.get("integrity"),
+            "score": scores_by_pillar.get("integrity"),
             "driftEvents": None,
             "verifiedArtifacts": None,
             "exceptions": None,

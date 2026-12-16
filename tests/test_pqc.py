@@ -81,6 +81,13 @@ def test_documented_algorithm_tokens_and_examples():
         ("rsa-sha2-512", CATEGORY_VULNERABLE),
         ("sntrup761x25519-sha512", CATEGORY_HYBRID),
         ("mlkem768x25519-sha256", CATEGORY_HYBRID),
+        # FrodoKEM and Classic McEliece (ISO/IEC 18033-2:2006/Amd 2:2026)
+        ("FrodoKEM-640-AES", CATEGORY_PQC),
+        ("frodo976shake", CATEGORY_PQC),
+        ("x25519_frodo640aes", CATEGORY_HYBRID),
+        ("p256_frodo640aes", CATEGORY_HYBRID),
+        ("Classic McEliece 348864", CATEGORY_PQC),
+        ("mceliece6688128", CATEGORY_PQC),
         # TLS names
         ("ECDHE-RSA-AES128-GCM-SHA256", CATEGORY_VULNERABLE),
         ("TLS_AES_256_GCM_SHA384", CATEGORY_SYMMETRIC),
@@ -193,9 +200,98 @@ def test_cli_reports_validation_errors(tmp_path, capsys):
     assert "years_to_crqc" in capsys.readouterr().out
 
 
+def test_default_format_is_json(capsys):
+    assert main([str(EXAMPLE), "--weight", "0.1"]) == 0
+    metrics = json.loads(capsys.readouterr().out)
+    assert [m["metric_id"] for m in metrics] == ["KM-PQC-01", "KM-PQC-02", "KM-PQC-03"]
+
+
+def test_table_format_has_one_line_per_metric_and_the_detail(capsys):
+    assert main([str(EXAMPLE), "--weight", "0.1", "--format", "table"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    metric_lines = [line for line in lines if line.startswith("KM-PQC-")]
+    assert len(metric_lines) == 3
+    assert "0.67" in metric_lines[1]
+    assert "1 of 3 exposed: A-02" in metric_lines[1]
+    assert "6 of 8 systems inventoried" in metric_lines[0]
+    assert "2 of 5 migrated" in metric_lines[2]
+
+
+def test_table_format_always_shows_the_crqc_assumption_and_source(tmp_path, capsys):
+    inventory = load_example()
+    source = "Expert survey 2026, with a long source description that must wrap onto more lines"
+    inventory["assumptions"]["source"] = source
+    path = tmp_path / "source.json"
+    path.write_text(json.dumps(inventory), encoding="utf-8")
+    assert main([str(path), "--weight", "0.1", "--format", "table"]) == 0
+    # Wrapping can split the text across lines, so compare with whitespace collapsed.
+    out = " ".join(capsys.readouterr().out.split())
+    assert "Assumption: 15 years until a cryptographically relevant quantum computer" in out
+    assert source in out
+
+
+def test_table_format_fits_an_80_column_terminal(tmp_path, capsys):
+    inventory = load_example()
+    inventory["assumptions"]["source"] = "A very long source " * 10
+    path = tmp_path / "long.json"
+    path.write_text(json.dumps(inventory), encoding="utf-8")
+    assert main([str(path), "--weight", "0.1", "--format", "table"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines and max(len(line) for line in lines) <= 80
+
+
+def test_table_format_lists_several_exposed_assets_without_overflow(capsys):
+    inventory = load_example()
+    for asset in inventory["assets"]:
+        if asset["use"] in ("key_establishment", "encryption"):
+            asset["data_shelf_life_years"] = 100  # every public-key confidentiality asset exposed
+    assert main([str(EXAMPLE), "--weight", "0.1", "--format", "table"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert max(len(line) for line in lines) <= 80
+
+
+def test_table_format_with_no_exposed_assets(tmp_path, capsys):
+    inventory = load_example()
+    inventory["assets"][1]["data_shelf_life_years"] = 1  # 1 + 3 is not greater than 15
+    path = tmp_path / "none.json"
+    path.write_text(json.dumps(inventory), encoding="utf-8")
+    assert main([str(path), "--weight", "0.1", "--format", "table"]) == 0
+    out = capsys.readouterr().out
+    assert "0 of 3 exposed" in out
+    assert "exposed:" not in out
+
+
+def test_table_format_can_be_written_to_a_file(tmp_path, capsys):
+    output = tmp_path / "pqc.txt"
+    assert main([str(EXAMPLE), "--weight", "0.1", "--format", "table", "--output", str(output)]) == 0
+    assert "KM-PQC-02" in output.read_text(encoding="utf-8")
+
+
+def test_unknown_format_is_rejected(capsys):
+    with pytest.raises(SystemExit):
+        main([str(EXAMPLE), "--weight", "0.1", "--format", "xml"])
+
+
 def test_template_is_valid_json_and_fails_until_filled_in():
     template = Path(__file__).resolve().parents[1] / "templates" / "pqc-inventory-template.json"
     inventory = json.loads(template.read_text(encoding="utf-8"))
     errors = validate_inventory(inventory)
     assert any("years_to_crqc" in e for e in errors)
     assert any("not recognised" in e for e in errors)
+
+
+def test_healthcare_example_inventory_scores():
+    path = EXAMPLE.with_name("pqc-inventory-healthcare.json")
+    inventory = json.loads(path.read_text(encoding="utf-8"))
+
+    assert validate_inventory(inventory) == []
+    metrics = {m["metric_id"]: m for m in compute_pqc_metrics(inventory, weight=0.1)}
+    assert set(metrics) == {"KM-PQC-01", "KM-PQC-02", "KM-PQC-03"}
+    assert metrics["KM-PQC-01"]["score"] == round(6 / 8, 4)
+    assert metrics["KM-PQC-02"]["score"] == round(1 - 3 / 4, 4)
+    assert metrics["KM-PQC-02"]["details"]["exposed_assets"] == [
+        "CLINIC-01",
+        "CLINIC-03",
+        "CLINIC-05",
+    ]
+    assert metrics["KM-PQC-03"]["score"] == round(2 / 6, 4)

@@ -93,29 +93,49 @@ def test_validate_assessment_rejects_non_numeric_weight():
     data = make_valid_assessment()
     data["metrics"][0]["weight"] = "heavy"
     result = validate_assessment(data)
-    assert "CONF-001 weight must be numeric" in result
+    assert "CONF-001 weight must be numeric (got 'heavy')" in result
 
 
 def test_validate_assessment_rejects_threshold_out_of_range():
     data = make_valid_assessment()
     data["metrics"][1]["threshold"] = 1.5
     result = validate_assessment(data)
-    assert "AUTH-001 threshold must be between 0 and 1" in result
+    assert "AUTH-001 threshold must be between 0 and 1 (got 1.5)" in result
 
 
 def test_validate_assessment_rejects_score_out_of_range():
     data = make_valid_assessment()
     data["metrics"][2]["score"] = -0.1
     result = validate_assessment(data)
-    assert "INTEG-001 score must be between 0 and 1" in result
+    assert "INTEG-001 score must be between 0 and 1 (got -0.1)" in result
 
 
 def test_validate_assessment_rejects_non_list_evidence():
     data = make_valid_assessment()
     data["metrics"][1]["evidence"] = "logs"
     result = validate_assessment(data)
-    assert "AUTH-001 evidence must be a list" in result
+    assert "AUTH-001 evidence must be a list (got 'logs')" in result
 
+
+def test_validate_assessment_shows_received_value_for_weight_out_of_range():
+    data = make_valid_assessment()
+    data["metrics"][0]["weight"] = 1.5
+    result = validate_assessment(data)
+    assert "CONF-001 weight must be between 0 and 1 (got 1.5)" in result
+
+
+def test_validate_assessment_shows_received_value_for_non_numeric_threshold():
+    data = make_valid_assessment()
+    data["metrics"][1]["threshold"] = "high"
+    result = validate_assessment(data)
+    assert "AUTH-001 threshold must be a number between 0 and 1 (got 'high')" in result
+
+
+def test_validate_assessment_shows_received_value_for_non_numeric_score():
+    data = make_valid_assessment()
+    data["metrics"][2]["score"] = "high"
+    result = validate_assessment(data)
+    assert "INTEG-001 score must be a number between 0 and 1 (got 'high')" in result
 
 
 def test_validator_main_returns_1_when_no_args(monkeypatch, capsys):

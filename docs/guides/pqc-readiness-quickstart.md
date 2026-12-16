@@ -88,6 +88,12 @@ NIST's 2030 and 2035 dates in NIST IR 8547 are **policy deadlines** for deprecat
 iack-pqc my-inventory.json --weight 0.1
 ```
 
+For a first look in the terminal, add `--format table`. It prints one line per metric, with its score, what it counts, and the CRQC assumption and its source. The default output stays JSON, for tools.
+
+```bash
+iack-pqc my-inventory.json --weight 0.1 --format table
+```
+
 If the inventory is incomplete or inconsistent, IACK lists every problem and stops. Fix them and run again.
 
 ## 6. Read the results

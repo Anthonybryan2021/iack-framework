@@ -1,0 +1,22 @@
+{
+  "inventory_id": "vs1-PARTICIPANT_CODE-pqc",
+  "assessment_date": "2026-12-01",
+  "systems_total": 9,
+  "assumptions": {
+    "years_to_crqc": 15,
+    "source": "Fixed study parameter for the IACK validation study, not a prediction"
+  },
+  "assets": [
+    {
+      "asset_id": "A-01",
+      "system": "REPLACE",
+      "algorithm": "REPLACE",
+      "use": "key_establishment",
+      "data_shelf_life_years": 0,
+      "migration_time_years": 0,
+      "evidence": [
+        "E-13"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "inventory_id": "fictional-clinic-pqc-example",
+  "assessment_date": "2026-12-07",
+  "systems_total": 8,
+  "assumptions": {
+    "years_to_crqc": 12,
+    "source": "Invented teaching assumption for a fictional clinic. It is not a forecast or a regulatory deadline. All evidence identifiers are synthetic placeholders."
+  },
+  "assets": [
+    {
+      "asset_id": "CLINIC-01",
+      "system": "demo-patient-portal",
+      "algorithm": "ECDHE-X25519",
+      "use": "key_establishment",
+      "data_shelf_life_years": 20,
+      "migration_time_years": 2,
+      "evidence": ["synthetic-portal-tls-profile"]
+    },
+    {
+      "asset_id": "CLINIC-02",
+      "system": "demo-ehr-database",
+      "algorithm": "AES-256-GCM",
+      "use": "encryption",
+      "data_shelf_life_years": 20,
+      "migration_time_years": 0,
+      "evidence": ["synthetic-database-encryption-config"]
+    },
+    {
+      "asset_id": "CLINIC-03",
+      "system": "demo-backup-archive",
+      "algorithm": "RSA-OAEP-3072",
+      "use": "encryption",
+      "data_shelf_life_years": 20,
+      "migration_time_years": 4,
+      "evidence": ["synthetic-backup-key-wrap-setting"]
+    },
+    {
+      "asset_id": "CLINIC-04",
+      "system": "demo-remote-access-vpn",
+      "algorithm": "X25519MLKEM768",
+      "use": "key_establishment",
+      "data_shelf_life_years": 3,
+      "migration_time_years": 0,
+      "evidence": ["synthetic-vpn-key-exchange-profile"]
+    },
+    {
+      "asset_id": "CLINIC-05",
+      "system": "demo-imaging-pacs",
+      "algorithm": "ECDHE-X25519",
+      "use": "key_establishment",
+      "data_shelf_life_years": 10,
+      "migration_time_years": 3,
+      "evidence": ["synthetic-imaging-transfer-profile"]
+    },
+    {
+      "asset_id": "CLINIC-06",
+      "system": "demo-software-updates",
+      "algorithm": "ML-DSA-65",
+      "use": "signature",
+      "evidence": ["synthetic-current-update-signing-config"]
+    },
+    {
+      "asset_id": "CLINIC-07",
+      "system": "demo-software-updates",
+      "algorithm": "Ed25519",
+      "use": "signature",
+      "evidence": ["synthetic-legacy-update-signing-config"]
+    }
+  ]
+}
