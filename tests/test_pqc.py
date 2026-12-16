@@ -1,5 +1,6 @@
 import copy
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,9 @@ from iack.metrics.pqc import (
     CATEGORY_PQC,
     CATEGORY_SYMMETRIC,
     CATEGORY_VULNERABLE,
+    PQC_TOKENS,
+    SYMMETRIC_TOKENS,
+    VULNERABLE_TOKENS,
     classify_algorithm,
     compute_pqc_metrics,
     main,
@@ -22,6 +26,30 @@ EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "pqc-inventory.json
 
 def load_example():
     return json.loads(EXAMPLE.read_text(encoding="utf-8"))
+
+
+def test_documented_algorithm_tokens_and_examples():
+    doc = EXAMPLE.parents[1] / "docs" / "algorithm-classification.md"
+    expected = {
+        CATEGORY_PQC: set(PQC_TOKENS),
+        CATEGORY_VULNERABLE: set(VULNERABLE_TOKENS),
+        CATEGORY_SYMMETRIC: set(SYMMETRIC_TOKENS),
+        CATEGORY_HYBRID: set(),
+    }
+    documented = {}
+    for line in doc.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|"):
+            continue
+        category, tokens, examples = (cell.strip() for cell in line.strip("|").split("|"))
+        if category not in expected:
+            continue
+        assert category not in documented
+        documented[category] = set(re.findall(r"`([^`]+)`", tokens))
+        names = re.findall(r"`([^`]+)`", examples)
+        assert names
+        for name in names:
+            assert classify_algorithm(name) == category, name
+    assert documented == expected
 
 
 @pytest.mark.parametrize(
