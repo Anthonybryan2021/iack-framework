@@ -8,7 +8,7 @@ The study design and analysis plan are fixed in [PROTOCOL.md](PROTOCOL.md) befor
 
 ## Rules
 
-1. **Work alone.** Do not discuss the scenario or your scores with anyone, other participants included, until the study closes. Questions go privately to the study coordinator. Answers that clarify the instructions are shared with all participants.
+1. **Work alone.** Do not discuss the scenario or your scores with anyone, other participants included, until the study closes. Questions go privately to the study coordinator. Answers that clarify the instructions are shared with all participants in [CLARIFICATIONS.md](CLARIFICATIONS.md): read it before you start and again before you submit.
 2. **Use only the evidence provided.** If something is not shown in `scenario/evidence/`, treat it as not shown.
 3. **Don't change the fixed values:** weights, thresholds, `systems_total` and `years_to_crqc`.
 
