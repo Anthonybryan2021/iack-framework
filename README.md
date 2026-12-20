@@ -8,7 +8,7 @@ IACK is an open-source framework for evidence-based security assessment. Each me
 
 > **Limit:** results are only as accurate as the assessed values and the evidence behind them. IACK makes them transparent and checkable; it does not make them true.
 
-See [docs/DEFINITION.md](docs/DEFINITION.md) for the full definition, what IACK does not do, and which ideas are still research.
+See [docs/DEFINITION.md](docs/DEFINITION.md) for the full definition, what IACK does not do, and which ideas are still research. For how it is built (modules and data flow), see [docs/architecture.md](docs/architecture.md).
 
 ## Quickstart
 
